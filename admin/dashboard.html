@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard Admin KosUNNES untuk memantau data kos terdaftar, ketersediaan kamar, dan ringkasan pemesanan.">
+  <title>Dashboard Admin — KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="admin-sidebar"></div>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1>Dashboard Admin KosUNNES</h1>
+          <p>Ringkasan data kos terdaftar, ketersediaan kamar, dan pemesanan simulasi.</p>
+        </div>
+        <div class="admin-topbar-actions">
+          <a href="tambah-kos.html" class="btn btn-primary btn-sm">
+            <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i> Tambah Kos Baru
+          </a>
+        </div>
+      </div>
+
+      <section class="stats-grid" id="adminStatsGrid"></section>
+
+      <section class="admin-card">
+        <div class="admin-card-header">
+          <h2>Pemesanan Terbaru</h2>
+          <a href="kelola-pemesanan.html" class="btn btn-outline-primary btn-sm">Lihat Semua</a>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Kos</th>
+                <th>Pemesan</th>
+                <th>Mulai &amp; Durasi</th>
+                <th>Total Estimasi</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentBookingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-card">
+        <div class="admin-card-header">
+          <h2>Daftar Kos Terdaftar</h2>
+          <a href="kelola-kos.html" class="btn btn-outline-primary btn-sm">Kelola Kos</a>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Nama Kos</th>
+                <th>Wilayah</th>
+                <th>Tipe</th>
+                <th>Harga/Bulan</th>
+                <th>Ketersediaan</th>
+              </tr>
+            </thead>
+            <tbody id="overviewKosBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="../js/data/kos-data.js"></script>
+  <script src="../js/modules/storage.js"></script>
+  <script src="../js/modules/auth.js"></script>
+  <script src="../js/modules/favorite.js"></script>
+  <script src="../js/modules/booking.js"></script>
+  <script src="../js/modules/navbar.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/admin/dashboard.js"></script>
+</body>
+</html>

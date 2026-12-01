@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Masuk ke akun KosUNNES atau pulihkan kata sandi melalui kode verifikasi email.">
+  <title>Masuk Akun — KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <section class="auth-section">
+      <div class="auth-card">
+        <!-- Panel Login Utama -->
+        <div id="loginPanel">
+          <div class="auth-header">
+            <h1>Masuk ke KosUNNES</h1>
+            <p>Gunakan email mahasiswa (Gmail atau UNNES) atau akun admin pengelola.</p>
+          </div>
+
+          <div id="loginNotice" class="booking-note" style="display:none; margin-top:0; margin-bottom:16px;"></div>
+          <div id="loginSuccess" class="auth-success" style="display:none;"></div>
+          <div id="loginError" class="auth-error" role="alert"></div>
+
+          <form id="loginForm">
+            <div class="form-field">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" class="form-control" placeholder="nama@gmail.com" required>
+            </div>
+
+            <div class="form-field" style="margin-bottom: 20px;">
+              <div class="auth-label-row">
+                <label for="loginPassword" style="margin-bottom: 0;">Password</label>
+                <button type="button" id="openForgotBtn" class="auth-inline-link">Lupa sandi?</button>
+              </div>
+              <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+              <i data-lucide="log-in" width="18" height="18" aria-hidden="true"></i> Masuk
+            </button>
+          </form>
+
+          <div class="auth-footer">
+            Belum punya akun? <a href="register.html">Daftar Sekarang</a>
+          </div>
+        </div>
+
+        <!-- Panel Lupa Sandi -->
+        <div id="forgotPanel" style="display: none;">
+          <div class="auth-header">
+            <h1>Lupa Kata Sandi</h1>
+            <p>Masukkan email terdaftar Anda untuk menerima kode verifikasi reset sandi.</p>
+          </div>
+
+          <div id="forgotError" class="auth-error" role="alert"></div>
+
+          <!-- Tahap 1: Minta Kode -->
+          <form id="forgotEmailForm">
+            <div class="form-field" style="margin-bottom: 18px;">
+              <label for="forgotEmail">Email Terdaftar</label>
+              <input type="email" id="forgotEmail" class="form-control" placeholder="nama@gmail.com" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+              <i data-lucide="mail" width="18" height="18" aria-hidden="true"></i> Kirim Kode ke Email
+            </button>
+          </form>
+
+          <!-- Simulasi Kotak Masuk Email & Form Reset -->
+          <div id="resetCodeStage" style="display: none;">
+            <div id="simulatedEmailInbox" class="sim-email-box" aria-live="polite"></div>
+
+            <form id="resetCodeForm">
+              <div class="form-field">
+                <label for="resetCodeInput">Kode Verifikasi (6 Digit)</label>
+                <input
+                  type="text"
+                  id="resetCodeInput"
+                  class="form-control"
+                  inputmode="numeric"
+                  maxlength="6"
+                  placeholder="Masukkan 6 digit kode"
+                  required
+                >
+              </div>
+
+              <div class="form-field">
+                <label for="resetNewPass">Kata Sandi Baru</label>
+                <input type="password" id="resetNewPass" class="form-control" minlength="6" placeholder="Minimal 6 karakter" required>
+              </div>
+
+              <div class="form-field" style="margin-bottom: 18px;">
+                <label for="resetConfirmPass">Konfirmasi Kata Sandi Baru</label>
+                <input type="password" id="resetConfirmPass" class="form-control" minlength="6" placeholder="Ulangi kata sandi baru" required>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <button type="submit" class="btn btn-accent btn-lg" style="width: 100%;">
+                  <i data-lucide="key-round" width="18" height="18" aria-hidden="true"></i> Simpan Sandi Baru
+                </button>
+                <button type="button" id="resendCodeBtn" class="btn btn-outline btn-sm" style="width: 100%;">
+                  Kirim Ulang Kode
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="auth-footer">
+            <button type="button" id="backToLoginBtn" class="auth-inline-link">Kembali ke Halaman Masuk</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/kos-data.js"></script>
+  <script src="js/modules/storage.js"></script>
+  <script src="js/modules/favorite.js"></script>
+  <script src="js/modules/auth.js"></script>
+  <script src="js/modules/navbar.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      NavbarModule.render('login');
+      KosUtils.refreshIcons();
+
+      const params = new URLSearchParams(window.location.search);
+      const redirectTarget = params.get('redirect');
+      const noticeBox = document.getElementById('loginNotice');
+      if (redirectTarget === 'admin' && noticeBox) {
+        noticeBox.textContent = 'Halaman Admin memerlukan akses Admin. Silakan masuk menggunakan akun Admin terdaftar.';
+        noticeBox.style.display = 'block';
+      }
+
+      const loginPanel = document.getElementById('loginPanel');
+      const forgotPanel = document.getElementById('forgotPanel');
+
+      const loginForm = document.getElementById('loginForm');
+      const loginEmailInp = document.getElementById('loginEmail');
+      const loginError = document.getElementById('loginError');
+      const loginSuccess = document.getElementById('loginSuccess');
+
+      const openForgotBtn = document.getElementById('openForgotBtn');
+      const backToLoginBtn = document.getElementById('backToLoginBtn');
+      const forgotError = document.getElementById('forgotError');
+      const forgotEmailForm = document.getElementById('forgotEmailForm');
+      const forgotEmailInp = document.getElementById('forgotEmail');
+      const resetCodeStage = document.getElementById('resetCodeStage');
+      const simulatedInbox = document.getElementById('simulatedEmailInbox');
+      const resetCodeForm = document.getElementById('resetCodeForm');
+      const resendCodeBtn = document.getElementById('resendCodeBtn');
+
+      let activeResetEmail = '';
+
+      function switchToForgot() {
+        loginPanel.style.display = 'none';
+        forgotPanel.style.display = 'block';
+        forgotError.style.display = 'none';
+        forgotEmailForm.style.display = 'block';
+        resetCodeStage.style.display = 'none';
+        if (loginEmailInp.value.trim()) {
+          forgotEmailInp.value = loginEmailInp.value.trim();
+        }
+        KosUtils.refreshIcons();
+      }
+
+      function switchToLogin(successMsg = '') {
+        forgotPanel.style.display = 'none';
+        loginPanel.style.display = 'block';
+        loginError.style.display = 'none';
+        if (successMsg) {
+          loginSuccess.textContent = successMsg;
+          loginSuccess.style.display = 'block';
+          if (activeResetEmail) loginEmailInp.value = activeResetEmail;
+        }
+        KosUtils.refreshIcons();
+      }
+
+      function renderSimulatedInbox(res) {
+        simulatedInbox.innerHTML = `
+          <div class="sim-email-head">
+            <i data-lucide="mail-check" width="16" height="16" aria-hidden="true"></i>
+            <span>Simulasi Email Masuk (${KosUtils.escapeHTML(res.email)})</span>
+          </div>
+          <p class="sim-email-desc">
+            Halo <strong>${KosUtils.escapeHTML(res.nama)}</strong>, berikut kode verifikasi untuk mereset kata sandi KosUNNES Anda (berlaku ${res.expiresMinutes} menit):
+          </p>
+          <div class="sim-otp-code">${KosUtils.escapeHTML(res.code)}</div>
+        `;
+        KosUtils.refreshIcons();
+      }
+
+      openForgotBtn.addEventListener('click', switchToForgot);
+      backToLoginBtn.addEventListener('click', () => switchToLogin());
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        loginError.style.display = 'none';
+        loginSuccess.style.display = 'none';
+
+        const email = loginEmailInp.value;
+        const password = document.getElementById('loginPassword').value;
+        const res = AuthModule.login(email, password);
+
+        if (!res.ok) {
+          loginError.textContent = res.message;
+          loginError.style.display = 'block';
+          return;
+        }
+        window.location.href = res.user.role === 'admin' ? 'admin/dashboard.html' : 'index.html';
+      });
+
+      forgotEmailForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        forgotError.style.display = 'none';
+        const res = AuthModule.requestPasswordReset(forgotEmailInp.value);
+
+        if (!res.ok) {
+          forgotError.textContent = res.message;
+          forgotError.style.display = 'block';
+          return;
+        }
+
+        activeResetEmail = res.email;
+        forgotEmailForm.style.display = 'none';
+        resetCodeStage.style.display = 'block';
+        renderSimulatedInbox(res);
+        KosUtils.showToast('Kode verifikasi dikirim ke email Anda.');
+      });
+
+      resendCodeBtn.addEventListener('click', () => {
+        forgotError.style.display = 'none';
+        if (!activeResetEmail) return;
+        const res = AuthModule.requestPasswordReset(activeResetEmail);
+        if (!res.ok) {
+          forgotError.textContent = res.message;
+          forgotError.style.display = 'block';
+          return;
+        }
+        renderSimulatedInbox(res);
+        KosUtils.showToast('Kode verifikasi baru telah dikirim.');
+      });
+
+      resetCodeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        forgotError.style.display = 'none';
+
+        const code = document.getElementById('resetCodeInput').value;
+        const newPassword = document.getElementById('resetNewPass').value;
+        const confirmPassword = document.getElementById('resetConfirmPass').value;
+
+        if (newPassword !== confirmPassword) {
+          forgotError.textContent = 'Konfirmasi kata sandi baru tidak cocok.';
+          forgotError.style.display = 'block';
+          return;
+        }
+
+        const res = AuthModule.resetPasswordWithCode({
+          email: activeResetEmail,
+          code,
+          newPassword
+        });
+
+        if (!res.ok) {
+          forgotError.textContent = res.message;
+          forgotError.style.display = 'block';
+          return;
+        }
+
+        resetCodeForm.reset();
+        KosUtils.showToast('Kata sandi berhasil diperbarui.');
+        switchToLogin(res.message);
+      });
+    });
+  </script>
+</body>
+</html>

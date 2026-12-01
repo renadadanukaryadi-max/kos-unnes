@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kelola daftar kos, ketersediaan kamar, dan data properti KosUNNES.">
+  <title>Kelola Kos — Admin KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="admin-sidebar"></div>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1>Kelola Data Kos</h1>
+          <p>Ubah informasi kos, kelola ketersediaan kamar, atau hapus data kos.</p>
+        </div>
+        <div class="admin-topbar-actions">
+          <button type="button" id="resetDefaultKosBtn" class="btn btn-outline btn-sm">
+            <i data-lucide="rotate-ccw" width="15" height="15" aria-hidden="true"></i> Reset Data Default
+          </button>
+          <a href="tambah-kos.html" class="btn btn-primary btn-sm">
+            <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i> Tambah Kos Baru
+          </a>
+        </div>
+      </div>
+
+      <section class="admin-card">
+        <div class="admin-card-header">
+          <h2 id="kosCountTitle">Daftar Kos (0)</h2>
+          <div style="width: 260px; max-width: 100%;">
+            <input type="text" id="adminKosSearch" class="form-control" placeholder="Cari nama atau wilayah..." aria-label="Cari kos di tabel admin">
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Kos</th>
+                <th>Wilayah &amp; Tipe</th>
+                <th>Harga / Bulan</th>
+                <th>Kamar &amp; Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kelolaKosTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="../js/data/kos-data.js"></script>
+  <script src="../js/modules/storage.js"></script>
+  <script src="../js/modules/auth.js"></script>
+  <script src="../js/modules/favorite.js"></script>
+  <script src="../js/modules/navbar.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/admin/kelola-kos.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Buat akun simulasi mahasiswa KosUNNES untuk menyimpan kos favorit dan mempercepat pengisian formulir pemesanan.">
+  <title>Daftar Akun — KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <section class="auth-section">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1>Daftar Akun KosUNNES</h1>
+          <p>Buat akun simulasi mahasiswa untuk menyimpan favorit dan pemesanan kos.</p>
+        </div>
+
+        <div id="registerError" class="auth-error"></div>
+
+        <form id="registerForm">
+          <div class="form-field">
+            <label for="regNama">Nama Lengkap</label>
+            <input type="text" id="regNama" class="form-control" placeholder="Nama lengkap Anda" required>
+          </div>
+
+          <div class="form-field">
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" class="form-control" placeholder="nama@gmail.com" required>
+          </div>
+
+          <div class="form-field">
+            <label for="regWa">Nomor WhatsApp</label>
+            <input type="tel" id="regWa" class="form-control" placeholder="0812xxxxxxxx" required>
+          </div>
+
+          <div class="form-field" style="margin-bottom: 20px;">
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+            <i data-lucide="user-plus" width="18" height="18" aria-hidden="true"></i> Daftar Sekarang
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          Sudah punya akun? <a href="login.html">Masuk di sini</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/kos-data.js"></script>
+  <script src="js/modules/storage.js"></script>
+  <script src="js/modules/favorite.js"></script>
+  <script src="js/modules/auth.js"></script>
+  <script src="js/modules/navbar.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      NavbarModule.render('register');
+      KosUtils.refreshIcons();
+
+      const form = document.getElementById('registerForm');
+      const errorBox = document.getElementById('registerError');
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        errorBox.style.display = 'none';
+        const wa = document.getElementById('regWa').value;
+        if (!KosUtils.validateWhatsApp(wa)) {
+          errorBox.textContent = 'Format nomor WhatsApp tidak valid. Gunakan awalan 08 atau +628.';
+          errorBox.style.display = 'block';
+          return;
+        }
+
+        const res = AuthModule.register({
+          nama: document.getElementById('regNama').value,
+          email: document.getElementById('regEmail').value,
+          whatsapp: wa,
+          password: document.getElementById('regPassword').value
+        });
+
+        if (!res.ok) {
+          errorBox.textContent = res.message;
+          errorBox.style.display = 'block';
+          return;
+        }
+        window.location.href = 'index.html';
+      });
+    });
+  </script>
+</body>
+</html>

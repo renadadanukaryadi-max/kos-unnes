@@ -1,0 +1,23 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#EFF0F0"/>
+  <rect y="330" width="640" height="70" fill="#E2E5EB"/>
+  <circle cx="540" cy="76" r="34" fill="#EEDD55" fill-opacity="0.75"/>
+  <!-- Two-story Putri Residence -->
+  <rect x="88" y="96" width="464" height="240" rx="12" fill="#FFFFFF" stroke="#062A78" stroke-opacity="0.16" stroke-width="2"/>
+  <path d="M72 104L320 34L568 104H72Z" fill="#062A78"/>
+  <!-- Upper Balcony -->
+  <rect x="120" y="130" width="400" height="72" rx="6" fill="#F3F7FC"/>
+  <rect x="142" y="142" width="84" height="52" rx="4" fill="#095BAF" fill-opacity="0.18"/>
+  <rect x="278" y="142" width="84" height="52" rx="4" fill="#095BAF" fill-opacity="0.18"/>
+  <rect x="414" y="142" width="84" height="52" rx="4" fill="#095BAF" fill-opacity="0.18"/>
+  <line x1="120" y1="202" x2="520" y2="202" stroke="#062A78" stroke-width="3"/>
+  <!-- Ground Floor -->
+  <rect x="142" y="226" width="90" height="68" rx="6" fill="#E6EFFA" stroke="#095BAF" stroke-opacity="0.3" stroke-width="2"/>
+  <rect x="276" y="232" width="88" height="104" rx="6" fill="#095BAF"/>
+  <rect x="292" y="248" width="56" height="88" rx="3" fill="#EEDD55" fill-opacity="0.35"/>
+  <circle cx="348" cy="288" r="4" fill="#EEDD55"/>
+  <rect x="408" y="226" width="90" height="68" rx="6" fill="#E6EFFA" stroke="#095BAF" stroke-opacity="0.3" stroke-width="2"/>
+  <!-- Potted Plants -->
+  <circle cx="106" cy="316" r="18" fill="#095BAF" fill-opacity="0.22"/>
+  <circle cx="534" cy="316" r="18" fill="#095BAF" fill-opacity="0.22"/>
+</svg>

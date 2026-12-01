@@ -1,0 +1,14 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#EFF0F0"/>
+  <rect y="328" width="640" height="72" fill="#DCE2EC"/>
+  <!-- Banaran Duplex Kos -->
+  <rect x="78" y="92" width="224" height="240" rx="10" fill="#FFFFFF" stroke="#062A78" stroke-opacity="0.18" stroke-width="2"/>
+  <rect x="338" y="92" width="224" height="240" rx="10" fill="#FFFFFF" stroke="#062A78" stroke-opacity="0.18" stroke-width="2"/>
+  <rect x="66" y="76" width="508" height="26" rx="8" fill="#000741"/>
+  <rect x="110" y="132" width="160" height="66" rx="6" fill="#E6EFFA"/>
+  <rect x="370" y="132" width="160" height="66" rx="6" fill="#E6EFFA"/>
+  <rect x="110" y="226" width="70" height="106" rx="6" fill="#095BAF"/>
+  <rect x="200" y="226" width="70" height="66" rx="6" fill="#EEDD55" fill-opacity="0.5"/>
+  <rect x="370" y="226" width="70" height="106" rx="6" fill="#095BAF"/>
+  <rect x="460" y="226" width="70" height="66" rx="6" fill="#EEDD55" fill-opacity="0.5"/>
+</svg>

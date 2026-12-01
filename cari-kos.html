@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cari dan saring daftar kos di sekitar UNNES berdasarkan wilayah Gunungpati, harga sewa, tipe putra/putri/campur, jarak, dan fasilitas.">
+  <title>Cari Kos Sekitar UNNES — KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Cari Kos di Sekitar UNNES</h1>
+        <p>Temukan dan bandingkan daftar kos terbaik di kawasan Gunungpati sesuai kebutuhanmu.</p>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="search-layout">
+        <!-- Panel Filter Lengkap -->
+        <aside class="filter-panel" id="filterPanel" aria-label="Filter Pencarian Kos">
+          <div class="filter-header">
+            <h2><i data-lucide="sliders-horizontal" width="18" height="18" aria-hidden="true"></i> Filter Kos</h2>
+            <button type="button" id="resetFilterBtn" class="filter-reset-btn">Reset Semua</button>
+          </div>
+
+          <div class="filter-group">
+            <label for="searchKeyword" class="filter-label">Nama Kos / Kata Kunci</label>
+            <input
+              type="text"
+              id="searchKeyword"
+              class="form-control"
+              placeholder="Contoh: Harmoni, Sekaran..."
+            >
+          </div>
+
+          <div class="filter-group">
+            <label for="filterLokasi" class="filter-label">Wilayah</label>
+            <select id="filterLokasi" class="form-select">
+              <option value="">Semua Wilayah</option>
+              <option value="Sekaran">Sekaran</option>
+              <option value="Banaran">Banaran</option>
+              <option value="Patemon">Patemon</option>
+              <option value="Kalisegoro">Kalisegoro</option>
+              <option value="Trangkil">Trangkil</option>
+              <option value="Sumurejo">Sumurejo</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filterTipe" class="filter-label">Tipe Kos</label>
+            <select id="filterTipe" class="form-select">
+              <option value="">Semua Tipe</option>
+              <option value="Putra">Putra</option>
+              <option value="Putri">Putri</option>
+              <option value="Campur">Campur</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Rentang Harga / Bulan</span>
+            <div class="filter-price-row">
+              <input
+                type="number"
+                id="filterMinHarga"
+                class="form-control"
+                placeholder="Min (Rp)"
+                min="0"
+                step="50000"
+              >
+              <span>-</span>
+              <input
+                type="number"
+                id="filterMaxHarga"
+                class="form-control"
+                placeholder="Maks (Rp)"
+                min="0"
+                step="50000"
+              >
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="filterJarak" class="filter-label">Jarak dari Kampus UNNES</label>
+            <select id="filterJarak" class="form-select">
+              <option value="">Semua Jarak</option>
+              <option value="0.5">&le; 500 m (Jalan Kaki)</option>
+              <option value="1">&le; 1 km</option>
+              <option value="1.5">&le; 1,5 km</option>
+              <option value="2">&le; 2 km</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Fasilitas</span>
+            <div class="filter-checkbox-list" id="filterFasilitasList">
+              <label class="checkbox-item">
+                <input type="checkbox" value="Wi-Fi"> <span>Wi-Fi</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" value="Kamar Mandi Dalam"> <span>Kamar Mandi Dalam</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" value="AC"> <span>AC</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" value="Tempat Parkir"> <span>Tempat Parkir</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" value="Dapur"> <span>Dapur</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" value="Laundry"> <span>Laundry</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="filter-group" style="margin-bottom: 0;">
+            <span class="filter-label">Ketersediaan Kamar</span>
+            <label class="checkbox-item">
+              <input type="checkbox" id="filterTersedia">
+              <span>Hanya tampilkan kamar tersedia</span>
+            </label>
+          </div>
+        </aside>
+
+        <!-- Daftar Hasil Kos -->
+        <section aria-label="Daftar Hasil Pencarian Kos">
+          <div class="mobile-filter-bar">
+            <button
+              type="button"
+              id="mobileFilterToggle"
+              class="btn btn-outline"
+              aria-expanded="false"
+              aria-controls="filterPanel"
+            >
+              <i data-lucide="sliders-horizontal" width="16" height="16" aria-hidden="true"></i>
+              Filter Pencarian
+              <span id="activeFilterCount" class="nav-badge" style="display:none;">0</span>
+            </button>
+          </div>
+
+          <div class="results-toolbar">
+            <div class="results-count" id="resultsCount">
+              Menampilkan <strong>0</strong> kos ditemukan
+            </div>
+
+            <div class="results-sort">
+              <label for="sortKos">Urutkan:</label>
+              <select id="sortKos" class="form-select" style="width: auto;">
+                <option value="default">Rekomendasi</option>
+                <option value="harga-asc">Harga Termurah</option>
+                <option value="harga-desc">Harga Termahal</option>
+                <option value="jarak-asc">Terdekat dari UNNES</option>
+                <option value="rating-desc">Rating Tertinggi</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="cariKosGrid" class="results-grid"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/kos-data.js"></script>
+  <script src="js/data/kategori-data.js"></script>
+  <script src="js/modules/storage.js"></script>
+  <script src="js/modules/favorite.js"></script>
+  <script src="js/modules/navbar.js"></script>
+  <script src="js/modules/search.js"></script>
+  <script src="js/modules/filter.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/pages/cari-kos.js"></script>
+</body>
+</html>

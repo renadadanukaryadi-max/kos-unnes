@@ -1,0 +1,216 @@
+/**
+ * Modul Navbar & Footer bersama untuk halaman utama KosUNNES.
+ */
+const NavbarModule = {
+  render(activePage = 'home') {
+    const navContainer = document.getElementById('app-navbar');
+    if (navContainer) {
+      const user = AppStorage.get(AppStorage.KEYS.USER, null);
+      const safeName = user ? KosUtils.escapeHTML(user.nama) : '';
+      const adminLink =
+        user && user.role === 'admin'
+          ? `<a href="admin/dashboard.html" class="btn btn-accent btn-sm" title="Dashboard Admin"><i data-lucide="shield" width="15" height="15" aria-hidden="true"></i> Admin</a>`
+          : '';
+
+      const authHtml = user
+        ? `${adminLink}
+           <a href="riwayat.html" class="btn btn-outline btn-sm" title="Akun aktif"><i data-lucide="user" width="15" height="15" aria-hidden="true"></i> ${safeName}</a>
+           <button type="button" class="btn btn-outline btn-sm js-logout-btn" title="Keluar"><i data-lucide="log-out" width="15" height="15" aria-hidden="true"></i> Keluar</button>`
+        : `<a href="login.html" class="btn btn-outline btn-sm">Masuk</a>
+           <a href="register.html" class="btn btn-primary btn-sm">Daftar</a>`;
+
+      navContainer.innerHTML = `
+        <header class="navbar">
+          <div class="container navbar-inner">
+            <a href="index.html" class="navbar-brand">
+              <img src="assets/images/logo/logo.svg" alt="Logo KosUNNES">
+              <span>Kos<em>UNNES</em></span>
+            </a>
+
+            <nav class="navbar-menu" id="navbarMenu" aria-label="Navigasi Utama">
+              <a href="index.html" class="nav-link ${activePage === 'home' ? 'active' : ''}">
+                <i data-lucide="home" width="16" height="16" aria-hidden="true"></i> Beranda
+              </a>
+              <a href="cari-kos.html" class="nav-link ${activePage === 'cari' ? 'active' : ''}">
+                <i data-lucide="search" width="16" height="16" aria-hidden="true"></i> Cari Kos
+              </a>
+              <a href="favorit.html" class="nav-link ${activePage === 'favorit' ? 'active' : ''}">
+                <i data-lucide="heart" width="16" height="16" aria-hidden="true"></i> Favorit
+                <span class="nav-badge nav-fav-count" style="display:none">0</span>
+              </a>
+              <a href="riwayat.html" class="nav-link ${activePage === 'riwayat' ? 'active' : ''}">
+                <i data-lucide="clipboard-list" width="16" height="16" aria-hidden="true"></i> Riwayat
+              </a>
+              <div class="navbar-actions-mobile">
+                ${authHtml}
+              </div>
+            </nav>
+
+            <div class="navbar-actions">
+              ${authHtml}
+            </div>
+
+            <button
+              type="button"
+              class="navbar-toggle"
+              id="navbarToggle"
+              aria-label="Buka Menu Navigasi"
+              aria-expanded="false"
+              aria-controls="navbarMenu"
+            >
+              <i data-lucide="menu" width="22" height="22" aria-hidden="true"></i>
+            </button>
+          </div>
+        </header>
+      `;
+
+      const toggleBtn = document.getElementById('navbarToggle');
+      const menuEl = document.getElementById('navbarMenu');
+      const headerEl = navContainer.querySelector('.navbar');
+
+      const closeMenu = () => {
+        if (!menuEl || !toggleBtn) return;
+        menuEl.classList.remove('open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      };
+
+      if (toggleBtn && menuEl) {
+        toggleBtn.addEventListener('click', () => {
+          const isOpen = menuEl.classList.toggle('open');
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        menuEl.querySelectorAll('.nav-link').forEach((link) => {
+          link.addEventListener('click', closeMenu);
+        });
+
+        document.addEventListener('click', (e) => {
+          if (menuEl.classList.contains('open') && headerEl && !headerEl.contains(e.target)) {
+            closeMenu();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && menuEl.classList.contains('open')) {
+            closeMenu();
+            toggleBtn.focus();
+          }
+        });
+      }
+
+      navContainer.querySelectorAll('.js-logout-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          localStorage.removeItem(AppStorage.KEYS.USER);
+          window.location.reload();
+        });
+      });
+    }
+
+    const footerContainer = document.getElementById('app-footer');
+    if (footerContainer) {
+      footerContainer.innerHTML = `
+        <footer class="footer">
+          <div class="container">
+            <div class="footer-grid">
+              <div>
+                <div class="footer-brand">
+                  <img src="assets/images/logo/logo.svg" alt="Logo KosUNNES">
+                  <span>KosUNNES</span>
+                </div>
+                <p class="footer-desc">
+                  Temukan Kos Nyaman, Dekat Kampus, dan Sesuai Budget. Platform pencarian dan simulasi pemesanan kos khusus mahasiswa Universitas Negeri Semarang.
+                </p>
+              </div>
+
+              <div>
+                <h3 class="footer-title">Navigasi</h3>
+                <ul class="footer-links">
+                  <li><a href="index.html">Beranda</a></li>
+                  <li><a href="cari-kos.html">Cari Kos</a></li>
+                  <li><a href="favorit.html">Kos Favorit</a></li>
+                  <li><a href="riwayat.html">Riwayat Pemesanan</a></li>
+                  <li><a href="login.html">Masuk / Daftar</a></li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 class="footer-title">Wilayah Populer</h3>
+                <ul class="footer-links">
+                  <li><a href="cari-kos.html?lokasi=Sekaran">Kos Sekaran</a></li>
+                  <li><a href="cari-kos.html?lokasi=Banaran">Kos Banaran</a></li>
+                  <li><a href="cari-kos.html?lokasi=Patemon">Kos Patemon</a></li>
+                  <li><a href="cari-kos.html?lokasi=Kalisegoro">Kos Kalisegoro</a></li>
+                  <li><a href="cari-kos.html?lokasi=Trangkil">Kos Trangkil</a></li>
+                  <li><a href="cari-kos.html?lokasi=Sumurejo">Kos Sumurejo</a></li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 class="footer-title">Catatan Prototype</h3>
+                <div class="footer-disclaimer">
+                  Seluruh nama, harga, foto, alamat, dan status ketersediaan pada website ini merupakan data simulasi (dummy), bukan penawaran kos sungguhan.
+                </div>
+              </div>
+            </div>
+
+            <div class="footer-bottom">
+              <span>&copy; 2026 KosUNNES — Prototype Interaktif Pencarian Kos Mahasiswa UNNES.</span>
+              <span>Kawasan Gunungpati, Kota Semarang</span>
+            </div>
+          </div>
+        </footer>
+      `;
+    }
+
+    FavoriteModule.updateBadge();
+  },
+
+  renderAdminSidebar(activeMenu = 'dashboard') {
+    const sidebarContainer = document.getElementById('admin-sidebar');
+    if (!sidebarContainer) return;
+
+    sidebarContainer.innerHTML = `
+      <aside class="admin-sidebar">
+        <a href="dashboard.html" class="admin-brand">
+          <img src="../assets/images/logo/logo.svg" alt="Logo KosUNNES">
+          <div>
+            <span>KosUNNES</span>
+            <small>Panel Admin Simulasi</small>
+          </div>
+        </a>
+
+        <nav class="admin-nav" aria-label="Navigasi Admin">
+          <a href="dashboard.html" class="admin-nav-link ${activeMenu === 'dashboard' ? 'active' : ''}">
+            <i data-lucide="layout-dashboard" width="18" height="18" aria-hidden="true"></i> Dashboard
+          </a>
+          <a href="kelola-kos.html" class="admin-nav-link ${activeMenu === 'kelola-kos' ? 'active' : ''}">
+            <i data-lucide="building-2" width="18" height="18" aria-hidden="true"></i> Kelola Kos
+          </a>
+          <a href="tambah-kos.html" class="admin-nav-link ${activeMenu === 'tambah-kos' ? 'active' : ''}">
+            <i data-lucide="plus-circle" width="18" height="18" aria-hidden="true"></i> Tambah Kos
+          </a>
+          <a href="kelola-pemesanan.html" class="admin-nav-link ${activeMenu === 'kelola-pemesanan' ? 'active' : ''}">
+            <i data-lucide="clipboard-check" width="18" height="18" aria-hidden="true"></i> Kelola Pemesanan
+          </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+          <a href="../index.html" class="admin-nav-link">
+            <i data-lucide="arrow-left" width="18" height="18" aria-hidden="true"></i> Kembali ke Website
+          </a>
+          <button type="button" class="admin-nav-link js-admin-logout" style="width:100%; text-align:left;">
+            <i data-lucide="log-out" width="18" height="18" aria-hidden="true"></i> Keluar Admin
+          </button>
+        </div>
+      </aside>
+    `;
+
+    const logoutBtn = sidebarContainer.querySelector('.js-admin-logout');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem(AppStorage.KEYS.USER);
+        window.location.href = '../login.html';
+      });
+    }
+  }
+};

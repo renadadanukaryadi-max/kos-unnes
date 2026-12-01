@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#EFF0F0"/>
+  <rect y="294" width="640" height="106" fill="#E1E5ED"/>
+  <!-- Kitchen / Shared Pantry & Study Counter -->
+  <rect x="74" y="180" width="260" height="114" rx="8" fill="#FFFFFF" stroke="#062A78" stroke-opacity="0.2" stroke-width="2"/>
+  <rect x="68" y="170" width="272" height="18" rx="5" fill="#062A78"/>
+  <rect x="96" y="72" width="196" height="66" rx="8" fill="#095BAF" fill-opacity="0.14" stroke="#095BAF" stroke-width="2"/>
+  <!-- Refrigerator -->
+  <rect x="372" y="96" width="94" height="198" rx="10" fill="#FFFFFF" stroke="#000741" stroke-opacity="0.2" stroke-width="2"/>
+  <line x1="372" y1="168" x2="466" y2="168" stroke="#000741" stroke-opacity="0.2" stroke-width="2"/>
+  <rect x="446" y="124" width="6" height="24" rx="3" fill="#E9AD17"/>
+  <rect x="446" y="194" width="6" height="36" rx="3" fill="#E9AD17"/>
+  <!-- Seating / Table -->
+  <rect x="494" y="218" width="84" height="14" rx="4" fill="#E9AD17"/>
+  <rect x="528" y="232" width="16" height="62" fill="#062A78"/>
+</svg>

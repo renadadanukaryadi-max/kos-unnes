@@ -1,0 +1,11 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#E9EFF7"/>
+  <rect y="330" width="640" height="70" fill="#D4DFEE"/>
+  <!-- Sumurejo Terrace House -->
+  <rect x="86" y="138" width="468" height="196" rx="14" fill="#FFFFFF" stroke="#062A78" stroke-opacity="0.15" stroke-width="2"/>
+  <path d="M68 144L236 74H572V144H68Z" fill="#062A78"/>
+  <rect x="130" y="182" width="110" height="152" rx="8" fill="#EEDD55" fill-opacity="0.35" stroke="#E9AD17" stroke-width="2"/>
+  <rect x="278" y="182" width="104" height="74" rx="8" fill="#E6EFFA"/>
+  <rect x="410" y="182" width="104" height="74" rx="8" fill="#E6EFFA"/>
+  <rect x="278" y="274" width="236" height="22" rx="6" fill="#EFF0F0"/>
+</svg>

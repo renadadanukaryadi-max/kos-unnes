@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KosUNNES — Platform pencarian, perbandingan harga, dan simulasi pemesanan kos di sekitar kampus UNNES Gunungpati, Semarang.">
+  <title>KosUNNES — Temukan Kos Nyaman, Dekat Kampus, dan Sesuai Budget</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <!-- Banner Utama -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-inner">
+          <h1 class="hero-title">Temukan Kos Impianmu Dekat UNNES</h1>
+          <p class="hero-subtitle">
+            Bandingkan harga sewa bulanan, jarak menuju gerbang kampus, fasilitas kamar, hingga simulasi pemesanan kos di kawasan Gunungpati, Semarang.
+          </p>
+
+          <!-- Kolom Pencarian -->
+          <div class="hero-search-card">
+            <form id="heroSearchForm" class="hero-search-form">
+              <div class="search-input-wrap">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input
+                  type="text"
+                  id="heroQuery"
+                  class="form-control"
+                  placeholder="Cari nama kos atau wilayah (mis. Sekaran, Banaran)..."
+                >
+              </div>
+
+              <select id="heroTipe" class="form-select" aria-label="Tipe Kos">
+                <option value="">Semua Tipe Kos</option>
+                <option value="Putra">Kos Putra</option>
+                <option value="Putri">Kos Putri</option>
+                <option value="Campur">Kos Campur</option>
+              </select>
+
+              <select id="heroMaxHarga" class="form-select" aria-label="Batas Harga">
+                <option value="">Semua Harga</option>
+                <option value="700000">Maks. Rp700.000/bln</option>
+                <option value="850000">Maks. Rp850.000/bln</option>
+                <option value="1000000">Maks. Rp1.000.000/bln</option>
+              </select>
+
+              <button type="submit" class="btn btn-accent btn-lg">
+                <i data-lucide="search" width="18" height="18" aria-hidden="true"></i>
+                Cari Kos
+              </button>
+            </form>
+
+            <div class="hero-quick-filters">
+              <span>Pencarian cepat:</span>
+              <a href="cari-kos.html?lokasi=Sekaran" class="quick-chip">Sekaran</a>
+              <a href="cari-kos.html?lokasi=Banaran" class="quick-chip">Banaran</a>
+              <a href="cari-kos.html?tipe=Putri" class="quick-chip">Kos Putri</a>
+              <a href="cari-kos.html?tipe=Putra" class="quick-chip">Kos Putra</a>
+              <a href="cari-kos.html?maxHarga=700000" class="quick-chip">Di bawah Rp700rb</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rekomendasi Kos Populer -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Rekomendasi Kos Populer</h2>
+            <p class="section-subtitle">Pilihan kos mahasiswa UNNES dengan lokasi strategis dan ketersediaan terpantau.</p>
+          </div>
+          <a href="cari-kos.html" class="btn btn-outline-primary btn-sm">
+            Lihat Semua Kos <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div id="popularKosGrid" class="kos-grid"></div>
+      </div>
+    </section>
+
+    <!-- Kategori Kos Berdasarkan Wilayah -->
+    <section class="section" style="padding-top: 12px;">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Jelajahi Berdasarkan Wilayah</h2>
+            <p class="section-subtitle">Fokus area Gunungpati dan sekitar kampus Universitas Negeri Semarang.</p>
+          </div>
+        </div>
+
+        <div id="wilayahGrid" class="wilayah-grid"></div>
+      </div>
+    </section>
+
+    <!-- Panduan Wilayah & Estimasi Biaya Sekitar UNNES -->
+    <section class="section guide-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Panduan Wilayah &amp; Estimasi Biaya Sekitar UNNES</h2>
+            <p class="section-subtitle">Referensi cepat akses gerbang fakultas, estimasi waktu tempuh, dan kisaran harga sewa bulanan bagi mahasiswa baru.</p>
+          </div>
+        </div>
+
+        <div class="guide-table-wrap">
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th>Wilayah</th>
+                <th>Akses Gerbang Terdekat</th>
+                <th>Estimasi Waktu ke Kampus</th>
+                <th>Kisaran Sewa / Bulan</th>
+                <th>Data Kos</th>
+              </tr>
+            </thead>
+            <tbody id="areaGuideTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="guide-tips-row">
+          <div class="guide-tip-item">
+            <strong>Belum bawa kendaraan?</strong> Prioritaskan wilayah <em>Sekaran</em> atau <em>Banaran</em> yang berjarak 300–800 m dari gerbang kampus.
+          </div>
+          <div class="guide-tip-item">
+            <strong>Cari budget hemat?</strong> Kawasan <em>Kalisegoro</em> dan <em>Sumurejo</em> menawarkan tarif lebih ekonomis dengan lingkungan tenang untuk belajar.
+          </div>
+          <div class="guide-tip-item">
+            <strong>Ingin bandingkan kos?</strong> Simpan 2–4 kos dengan ikon hati lalu buka halaman <a href="favorit.html" class="text-primary" style="font-weight:600;">Favorit</a> untuk melihat tabel perbandingannya.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/kos-data.js"></script>
+  <script src="js/data/kategori-data.js"></script>
+  <script src="js/modules/storage.js"></script>
+  <script src="js/modules/favorite.js"></script>
+  <script src="js/modules/navbar.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/pages/home.js"></script>
+</body>
+</html>

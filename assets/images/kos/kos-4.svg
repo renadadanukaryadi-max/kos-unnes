@@ -1,0 +1,12 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#EFF0F0"/>
+  <rect y="326" width="640" height="74" fill="#DFDFE2"/>
+  <!-- Sekaran Close-to-Gate Studio -->
+  <path d="M96 146L320 62L544 146V332H96V146Z" fill="#FFFFFF" stroke="#000741" stroke-opacity="0.15" stroke-width="2"/>
+  <path d="M76 152L320 56L564 152" stroke="#095BAF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="320" cy="116" r="22" fill="#EEDD55" stroke="#062A78" stroke-width="3"/>
+  <rect x="142" y="196" width="96" height="80" rx="8" fill="#E6EFFA"/>
+  <rect x="274" y="196" width="92" height="136" rx="8" fill="#062A78"/>
+  <rect x="290" y="212" width="60" height="52" rx="4" fill="#EFF0F0"/>
+  <rect x="402" y="196" width="96" height="80" rx="8" fill="#E6EFFA"/>
+</svg>

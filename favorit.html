@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Daftar kos favorit Anda di sekitar UNNES beserta tabel perbandingan harga, jarak kampus, dan fasilitas.">
+  <title>Kos Favorit &amp; Perbandingan — KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Kos Favorit Saya</h1>
+        <p>Simpan dan bandingkan beberapa pilihan kos di sekitar UNNES sebelum memesan.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div id="favoritGrid" class="kos-grid"></div>
+
+        <div id="compareSection" class="compare-section" style="display: none;">
+          <div class="section-header" style="margin-bottom: 16px;">
+            <div>
+              <h2 class="section-title" style="font-size: 1.35rem;">Perbandingan Pilihan Kos</h2>
+              <p class="section-subtitle">Bandingkan harga, jarak ke UNNES, dan fasilitas dari kos yang Anda simpan.</p>
+            </div>
+          </div>
+          <div class="compare-table-wrap">
+            <table class="compare-table" id="compareTable"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/kos-data.js"></script>
+  <script src="js/data/kategori-data.js"></script>
+  <script src="js/modules/storage.js"></script>
+  <script src="js/modules/favorite.js"></script>
+  <script src="js/modules/navbar.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/pages/favorit.js"></script>
+</body>
+</html>

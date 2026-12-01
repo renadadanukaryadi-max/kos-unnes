@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#F3F7FC"/>
+  <rect y="330" width="640" height="70" fill="#E1EAF5"/>
+  <!-- Kalisegoro Courtyard Row -->
+  <rect x="64" y="156" width="512" height="178" rx="12" fill="#FFFFFF" stroke="#062A78" stroke-opacity="0.16" stroke-width="2"/>
+  <path d="M50 162L180 96H460L590 162H50Z" fill="#000741"/>
+  <!-- 3 Room Doors Side by Side -->
+  <rect x="102" y="206" width="70" height="128" rx="6" fill="#095BAF"/>
+  <rect x="190" y="206" width="54" height="62" rx="6" fill="#EEDD55" fill-opacity="0.5"/>
+  <rect x="284" y="206" width="70" height="128" rx="6" fill="#095BAF"/>
+  <rect x="372" y="206" width="54" height="62" rx="6" fill="#EEDD55" fill-opacity="0.5"/>
+  <rect x="466" y="206" width="70" height="128" rx="6" fill="#095BAF"/>
+</svg>

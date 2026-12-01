@@ -1,0 +1,342 @@
+/**
+ * Logika halaman Detail Kos (detail-kos.html).
+ */
+document.addEventListener('DOMContentLoaded', () => {
+  NavbarModule.render('cari');
+
+  const container = document.getElementById('detailContent');
+  const breadcrumbName = document.getElementById('breadcrumbKosName');
+
+  const params = new URLSearchParams(window.location.search);
+  const kosId = params.get('id');
+  const kos = DetailModule.getKosById(kosId);
+
+  if (!kos) {
+    if (breadcrumbName) breadcrumbName.textContent = 'Tidak Ditemukan';
+    container.innerHTML = `
+      <div class="empty-state" style="margin: 16px 0 56px;">
+        <div class="empty-state-icon"><i data-lucide="home" width="26" height="26" aria-hidden="true"></i></div>
+        <h3>Data kos tidak ditemukan</h3>
+        <p>Kos yang Anda cari tidak tersedia atau tautan tidak valid. Silakan pilih kos lainnya.</p>
+        <a href="cari-kos.html" class="btn btn-primary btn-sm">Kembali ke Cari Kos</a>
+      </div>
+    `;
+    KosUtils.refreshIcons();
+    return;
+  }
+
+  document.title = `${kos.nama} — KosUNNES`;
+  if (breadcrumbName) breadcrumbName.textContent = kos.nama;
+
+  const gallery = kos.galeri && kos.galeri.length > 0 ? kos.galeri : [kos.foto];
+  const tipeBadge = KosUtils.getTipeBadgeClass(kos.tipe);
+  const statusBadge = KosUtils.getStatusBadgeClass(kos.statusKamar);
+  const isAvailable = kos.kamarTersedia > 0;
+  const isFav = FavoriteModule.isFavorite(kos.id);
+
+  const safeName = KosUtils.escapeHTML(kos.nama);
+  const safeAlamat = KosUtils.escapeHTML(kos.alamat);
+  const safeLokasi = KosUtils.escapeHTML(kos.lokasi);
+  const safeJarak = KosUtils.escapeHTML(kos.jarakText);
+  const safeDeskripsi = KosUtils.escapeHTML(kos.deskripsi);
+  const safeId = encodeURIComponent(kos.id);
+
+  function renderReviewsHtml(reviews) {
+    if (!reviews || reviews.length === 0) {
+      return '<p style="color:var(--text-muted); font-size:0.9rem;">Belum ada ulasan untuk kos ini.</p>';
+    }
+    return reviews
+      .map(
+        (r) => `
+          <div class="review-item">
+            <div class="review-item-header">
+              <span class="review-author">${KosUtils.escapeHTML(r.nama)} &middot; ★ ${Number(r.rating) || 5}/5</span>
+              <span class="review-date">${KosUtils.formatReviewDate(r.createdAt || r.tanggal)}</span>
+            </div>
+            <p class="review-comment">${KosUtils.escapeHTML(r.komentar)}</p>
+          </div>
+        `
+      )
+      .join('');
+  }
+
+  const initialReviews = DetailModule.getReviews(kos.id);
+
+  container.innerHTML = `
+    <div class="detail-layout">
+      <!-- Kolom Kiri: Galeri & Informasi Terstruktur -->
+      <div class="detail-main">
+        <div class="detail-gallery">
+          <div class="detail-gallery-main">
+            <img id="mainGalleryImg" src="${KosUtils.escapeHTML(gallery[0])}" alt="${safeName}">
+          </div>
+          <div class="detail-gallery-thumbs">
+            ${gallery
+              .map(
+                (src, idx) => `
+                  <button type="button" class="detail-thumb ${idx === 0 ? 'active' : ''}" data-thumb-src="${KosUtils.escapeHTML(src)}" aria-label="Tampilkan foto ${idx + 1}">
+                    <img src="${KosUtils.escapeHTML(src)}" alt="Foto ${safeName} ${idx + 1}">
+                  </button>
+                `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <article class="detail-article">
+          <header class="detail-section detail-section-top">
+            <div class="detail-header-badges">
+              <span class="badge ${tipeBadge}">Kos ${KosUtils.escapeHTML(kos.tipe)}</span>
+              <span class="badge ${statusBadge}">
+                ${isAvailable ? `${KosUtils.escapeHTML(kos.statusKamar)} (${kos.kamarTersedia} kamar kosong)` : 'Kamar Penuh'}
+              </span>
+              <span class="kos-card-rating" id="detailRatingBadge">
+                <i data-lucide="star" width="15" height="15" aria-hidden="true"></i>
+                <span id="detailRatingText">${Number(kos.rating).toFixed(1)} (${initialReviews.length} ulasan)</span>
+              </span>
+            </div>
+
+            <h1 class="detail-title">${safeName}</h1>
+            <p class="detail-address">
+              <i data-lucide="map-pin" width="17" height="17" aria-hidden="true"></i>
+              ${safeAlamat}
+            </p>
+            <div class="detail-distance-pill">
+              <i data-lucide="navigation" width="15" height="15" aria-hidden="true"></i>
+              ${safeJarak}
+            </div>
+          </header>
+
+          <section class="detail-section">
+            <h2 class="detail-card-title">Deskripsi Kos</h2>
+            <p class="detail-desc">${safeDeskripsi}</p>
+          </section>
+
+          <section class="detail-section">
+            <h2 class="detail-card-title">Fasilitas Kamar &amp; Umum</h2>
+            <div class="detail-facilities-grid">
+              <div>
+                <h3 class="facility-group-title">Fasilitas Kamar</h3>
+                <ul class="facility-list">
+                  ${(kos.fasilitasKamar || kos.fasilitas)
+                    .map((f) => `<li><i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(f)}</li>`)
+                    .join('')}
+                </ul>
+              </div>
+              <div>
+                <h3 class="facility-group-title">Fasilitas Umum</h3>
+                <ul class="facility-list">
+                  ${(kos.fasilitasUmum || kos.fasilitas)
+                    .map((f) => `<li><i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(f)}</li>`)
+                    .join('')}
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section class="detail-section">
+            <h2 class="detail-card-title">Peraturan &amp; Jam Akses</h2>
+            <ul class="detail-rules-list">
+              ${(kos.peraturan || ['Menjaga kebersihan dan ketertiban bersama.'])
+                .map((rule) => `<li><i data-lucide="alert-circle" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(rule)}</li>`)
+                .join('')}
+            </ul>
+            <div class="access-hours-box">
+              <i data-lucide="clock" width="18" height="18" aria-hidden="true"></i>
+              <div><strong>Jam Akses:</strong> ${KosUtils.escapeHTML(kos.jamAkses || '24 Jam')}</div>
+            </div>
+          </section>
+
+          <section class="detail-section">
+            <h2 class="detail-card-title">Lokasi Kawasan Sekitar UNNES</h2>
+            <div class="detail-map-embed-wrap">
+              <iframe
+                title="Peta Kawasan ${safeLokasi} Sekitar UNNES"
+                class="detail-map-iframe"
+                loading="lazy"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=110.3750%2C-7.0650%2C110.4100%2C-7.0350&layer=mapnik&marker=-7.0506%2C110.3924"
+              ></iframe>
+            </div>
+            <div class="detail-map-visual">
+              <div class="map-route-info">
+                <div class="map-pin-badge">
+                  <i data-lucide="map-pin" width="22" height="22" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <strong>Kawasan ${safeLokasi}, Gunungpati, Semarang</strong>
+                  <div style="font-size:0.88rem; color: var(--text-secondary);">
+                    Perkiraan jarak: ${safeJarak}
+                  </div>
+                </div>
+              </div>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(kos.lokasi + ' Gunungpati UNNES Semarang')}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline-primary btn-sm"
+              >
+                <i data-lucide="external-link" width="15" height="15" aria-hidden="true"></i> Buka di Google Maps
+              </a>
+            </div>
+          </section>
+
+          <section class="detail-section">
+            <h2 class="detail-card-title">Ulasan Penghuni</h2>
+            <div id="reviewList" class="review-list">
+              ${renderReviewsHtml(initialReviews)}
+            </div>
+
+            <form id="reviewForm" class="review-form">
+              <h3 style="font-size: 0.96rem;">Tulis Ulasan Simulasi</h3>
+              <div class="review-form-row">
+                <input type="text" id="reviewName" class="form-control" placeholder="Nama Anda" required>
+                <select id="reviewRating" class="form-select" aria-label="Rating ulasan">
+                  <option value="5">★★★★★ (5/5)</option>
+                  <option value="4">★★★★☆ (4/5)</option>
+                  <option value="3">★★★☆☆ (3/5)</option>
+                  <option value="2">★★☆☆☆ (2/5)</option>
+                  <option value="1">★☆☆☆☆ (1/5)</option>
+                </select>
+              </div>
+              <textarea id="reviewComment" class="form-control" rows="2" placeholder="Bagikan pengalaman Anda tentang kos ini..." required></textarea>
+              <div>
+                <button type="submit" class="btn btn-outline-primary btn-sm">Kirim Ulasan</button>
+              </div>
+            </form>
+          </section>
+        </article>
+      </div>
+
+      <!-- Kolom Kanan: Sidebar Pemesanan & Pengelola -->
+      <aside class="detail-sidebar">
+        <div class="booking-box">
+          <div class="booking-price-row">
+            <span class="booking-price">${KosUtils.formatRupiah(kos.harga)}</span>
+            <span class="booking-period-label">/ bulan</span>
+          </div>
+
+          <div class="filter-group" style="margin-bottom: 0;">
+            <label for="periodeSelect" class="filter-label">Pilih Periode Sewa</label>
+            <select id="periodeSelect" class="form-select">
+              <option value="1">1 Bulan</option>
+              <option value="3">3 Bulan (Triwulan)</option>
+              <option value="6">6 Bulan (1 Semester)</option>
+              <option value="12">12 Bulan (1 Tahun)</option>
+            </select>
+          </div>
+
+          <div class="booking-estimate">
+            <span>Estimasi Total</span>
+            <strong id="estimasiTotal">${KosUtils.formatRupiah(kos.harga)}</strong>
+          </div>
+
+          <div class="booking-actions">
+            ${
+              isAvailable
+                ? `<a id="btnPesanSekarang" href="pemesanan.html?id=${safeId}&durasi=1" class="btn btn-accent btn-lg">
+                     <i data-lucide="calendar-check" width="18" height="18" aria-hidden="true"></i> Pesan Sekarang
+                   </a>`
+                : `<button type="button" class="btn btn-outline btn-lg" disabled>
+                     Kamar Saat Ini Penuh
+                   </button>`
+            }
+            <button type="button" id="btnDetailFav" class="btn btn-outline-primary" aria-pressed="${isFav ? 'true' : 'false'}">
+              <i data-lucide="heart" width="17" height="17" aria-hidden="true"></i>
+              <span>${isFav ? 'Tersimpan di Favorit' : 'Tambahkan ke Favorit'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="owner-box">
+          <h3 style="font-size: 0.96rem;">Informasi Pemilik / Pengelola</h3>
+          <div class="owner-info">
+            <div class="owner-avatar">${KosUtils.escapeHTML((kos.pemilik?.nama || 'P').charAt(0))}</div>
+            <div>
+              <div style="font-weight: 600; font-size: 0.94rem;">${KosUtils.escapeHTML(kos.pemilik?.nama || 'Pengelola Kos')}</div>
+              <div style="font-size: 0.84rem; color: var(--text-secondary);">${KosUtils.escapeHTML(kos.pemilik?.telepon || '-')}</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Sticky Mobile CTA Bar -->
+    <div class="mobile-sticky-booking">
+      <div>
+        <div class="mobile-sticky-price">${KosUtils.formatRupiah(kos.harga)}<span>/bln</span></div>
+        <div class="mobile-sticky-status">${isAvailable ? `${kos.kamarTersedia} kamar tersedia` : 'Kamar penuh'}</div>
+      </div>
+      ${
+        isAvailable
+          ? `<a id="mobileBtnPesan" href="pemesanan.html?id=${safeId}&durasi=1" class="btn btn-accent">
+               Pesan Sekarang
+             </a>`
+          : `<button type="button" class="btn btn-outline" disabled>Penuh</button>`
+      }
+    </div>
+  `;
+
+  // Interaksi Galeri Thumbnail
+  const mainImg = document.getElementById('mainGalleryImg');
+  document.querySelectorAll('.detail-thumb').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mainImg.src = btn.getAttribute('data-thumb-src');
+      document.querySelectorAll('.detail-thumb').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Interaksi Periode Sewa -> Update Estimasi & Link Pesan Sekarang (Desktop + Mobile Sticky)
+  const periodeSelect = document.getElementById('periodeSelect');
+  const estimasiEl = document.getElementById('estimasiTotal');
+  const pesanBtn = document.getElementById('btnPesanSekarang');
+  const mobilePesanBtn = document.getElementById('mobileBtnPesan');
+  if (periodeSelect) {
+    periodeSelect.addEventListener('change', () => {
+      const durasi = Number(periodeSelect.value) || 1;
+      estimasiEl.textContent = KosUtils.formatRupiah(kos.harga * durasi);
+      const targetHref = `pemesanan.html?id=${safeId}&durasi=${durasi}`;
+      if (pesanBtn) pesanBtn.href = targetHref;
+      if (mobilePesanBtn) mobilePesanBtn.href = targetHref;
+    });
+  }
+
+  // Interaksi Favorit
+  const favBtn = document.getElementById('btnDetailFav');
+  if (favBtn) {
+    favBtn.addEventListener('click', () => {
+      const added = FavoriteModule.toggle(kos.id);
+      favBtn.setAttribute('aria-pressed', added ? 'true' : 'false');
+      favBtn.querySelector('span').textContent = added
+        ? 'Tersimpan di Favorit'
+        : 'Tambahkan ke Favorit';
+      KosUtils.showToast(
+        added ? 'Kos ditambahkan ke daftar Favorit.' : 'Kos dihapus dari Favorit.'
+      );
+    });
+  }
+
+  // Interaksi Tambah Ulasan & Update Rating Kos
+  const reviewForm = document.getElementById('reviewForm');
+  const reviewListEl = document.getElementById('reviewList');
+  const ratingTextEl = document.getElementById('detailRatingText');
+  if (reviewForm) {
+    reviewForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nama = document.getElementById('reviewName').value.trim();
+      const rating = Number(document.getElementById('reviewRating').value);
+      const komentar = document.getElementById('reviewComment').value.trim();
+      if (!nama || !komentar) return;
+
+      const result = DetailModule.addReview(kos.id, { nama, rating, komentar });
+      reviewListEl.innerHTML = renderReviewsHtml(result.reviews);
+      if (ratingTextEl) {
+        ratingTextEl.textContent = `${result.rating.toFixed(1)} (${result.jumlahUlasan} ulasan)`;
+      }
+      reviewForm.reset();
+      KosUtils.showToast('Ulasan Anda berhasil ditambahkan.');
+    });
+  }
+
+  KosUtils.refreshIcons();
+});

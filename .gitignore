@@ -1,0 +1,8 @@
+# Agent & tooling config (tidak untuk repo publik / deploy)
+.agents/
+AGENTS.md
+skills-lock.json
+
+# OS files
+.DS_Store
+Thumbs.db

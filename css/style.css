@@ -1,0 +1,201 @@
+/* ==========================================================================
+   KosUNNES — Design System & Global Tokens
+   Palette: #EFF0F0, #EEDD55, #E9AD17, #095BAF, #062A78, #000741
+   ========================================================================== */
+
+:root {
+  /* Core Palette Tokens */
+  --neutral-light: #EFF0F0;
+  --yellow: #EEDD55;
+  --gold: #E9AD17;
+  --blue: #095BAF;
+  --deep-blue: #062A78;
+  --navy: #000741;
+
+  /* 5 Official Palette Gradients */
+  --grad-soft-gold: linear-gradient(135deg, #EFF0F0 0%, #EEDD55 100%);
+  --grad-gold: linear-gradient(135deg, #EEDD55 0%, #E9AD17 100%);
+  --grad-yellow-blue: linear-gradient(135deg, #EEDD55 0%, #095BAF 100%);
+  --grad-tri: linear-gradient(135deg, #EEDD55 0%, #095BAF 52%, #062A78 100%);
+  --grad-navy: linear-gradient(135deg, #062A78 0%, #000741 100%);
+
+  /* Semantic Aliases */
+  --primary-dark: #000741;
+  --primary: #095BAF;
+  --primary-hover: #062A78;
+  --primary-light: #EEDD55;
+  --primary-soft: #e6effa;
+  --primary-tint: #f3f7fc;
+
+  --accent: #E9AD17;
+  --accent-hover: #d49a0c;
+  --accent-soft: #fcf6cc;
+  --accent-orange: #c98604;
+
+  --bg-body: #F5F6F7;
+  --bg-surface: #FFFFFF;
+  --bg-muted: #EFF0F0;
+
+  --text-main: #000741;
+  --text-secondary: #334155;
+  --text-muted: #5b677a;
+
+  --border-color: rgba(6, 42, 120, 0.11);
+  --border-strong: rgba(6, 42, 120, 0.22);
+
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --info: #095BAF;
+  --info-soft: #e6effa;
+  --success: #0f766e;
+  --success-soft: #ccfbf1;
+
+  /* Typography */
+  --font-heading: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Radius & Elevation */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 3px rgba(0, 7, 65, 0.06), 0 1px 2px rgba(0, 7, 65, 0.04);
+  --shadow-md: 0 6px 18px rgba(0, 7, 65, 0.08), 0 2px 6px rgba(0, 7, 65, 0.04);
+  --shadow-lg: 0 16px 36px rgba(0, 7, 65, 0.12), 0 4px 12px rgba(0, 7, 65, 0.05);
+
+  --transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  --container-max: 1200px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+main {
+  flex: 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--navy);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.section {
+  padding: 60px 0;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-size: 1.7rem;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.section-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+}
+
+.text-primary {
+  color: var(--blue);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

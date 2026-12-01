@@ -1,0 +1,20 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#E6EFFA"/>
+  <rect y="328" width="640" height="72" fill="#D8E3F2"/>
+  <!-- Modern Putra Wing -->
+  <rect x="76" y="114" width="320" height="220" rx="10" fill="#FFFFFF" stroke="#000741" stroke-opacity="0.14" stroke-width="2"/>
+  <rect x="396" y="156" width="168" height="178" rx="10" fill="#F8FAFC" stroke="#000741" stroke-opacity="0.14" stroke-width="2"/>
+  <rect x="64" y="96" width="344" height="24" rx="6" fill="#000741"/>
+  <rect x="388" y="140" width="184" height="20" rx="5" fill="#062A78"/>
+  <!-- Windows Grid -->
+  <rect x="108" y="146" width="68" height="58" rx="6" fill="#E6EFFA"/>
+  <rect x="202" y="146" width="68" height="58" rx="6" fill="#E6EFFA"/>
+  <rect x="296" y="146" width="68" height="58" rx="6" fill="#E6EFFA"/>
+  <rect x="108" y="228" width="68" height="58" rx="6" fill="#EFF0F0"/>
+  <rect x="202" y="228" width="68" height="106" rx="6" fill="#062A78"/>
+  <rect x="296" y="228" width="68" height="58" rx="6" fill="#EFF0F0"/>
+  <!-- Carport / Motor Canopy -->
+  <path d="M406 232H556L544 252H406V232Z" fill="#E9AD17"/>
+  <line x1="538" y1="252" x2="538" y2="334" stroke="#062A78" stroke-width="4"/>
+  <rect x="430" y="286" width="76" height="48" rx="8" fill="#095BAF" fill-opacity="0.15"/>
+</svg>

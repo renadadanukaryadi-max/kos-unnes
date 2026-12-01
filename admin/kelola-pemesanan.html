@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kelola daftar pemesanan masuk dan ubah status konfirmasi kamar pada panel admin KosUNNES.">
+  <title>Kelola Pemesanan — Admin KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="admin-sidebar"></div>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1>Kelola Pemesanan</h1>
+          <p>Pantau pesanan masuk dan ubah status konfirmasi pemesanan kos (stok kamar otomatis menyesuaikan).</p>
+        </div>
+        <div class="admin-topbar-actions">
+          <select id="filterBookingStatus" class="form-select" aria-label="Filter status pemesanan" style="width: auto;">
+            <option value="">Semua Status</option>
+            <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
+            <option value="Dikonfirmasi">Dikonfirmasi</option>
+            <option value="Dibatalkan">Dibatalkan</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="admin-card">
+        <div class="admin-card-header">
+          <h2 id="bookingCountTitle">Daftar Pemesanan (0)</h2>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Kode &amp; Tanggal</th>
+                <th>Kos</th>
+                <th>Data Pemesan</th>
+                <th>Mulai &amp; Durasi</th>
+                <th>Total Biaya</th>
+                <th>Ubah Status</th>
+              </tr>
+            </thead>
+            <tbody id="kelolaPemesananBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="../js/data/kos-data.js"></script>
+  <script src="../js/modules/storage.js"></script>
+  <script src="../js/modules/auth.js"></script>
+  <script src="../js/modules/favorite.js"></script>
+  <script src="../js/modules/booking.js"></script>
+  <script src="../js/modules/navbar.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/admin/kelola-pemesanan.js"></script>
+</body>
+</html>
