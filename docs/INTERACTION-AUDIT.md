@@ -25,7 +25,7 @@ The KosUNNES navy/blue/yellow/gold identity and the existing Vanilla JavaScript 
 | Booking | Existing two-stage data/review flow, inline validation, live estimate, preserved draft on return, fresh stock/price check before creating the booking, existing WhatsApp handoff |
 | Student chat | Message search, Enter-to-send, Shift+Enter newline, character count, auto-scroll, quick prompts, unread state based on the thread counter |
 | Admin chat | Conversation search, message search, Enter-to-send, Shift+Enter newline, character count, auto-scroll, unread state based on the actual user unread counter |
-| Admin dashboard | Existing live statistics plus a six-month booking trend calculated only from valid \`createdAt\` values |
+| Admin dashboard | Existing live statistics plus a six-month booking trend calculated only from valid booking creation timestamps; booking management supports search, status filter and sort by date, amount or name |
 | Owner | Existing owner-scoped plus/minus/direct room input, bounds validation, confirmation, and history remain in place |
 
 ## Motion and accessibility
