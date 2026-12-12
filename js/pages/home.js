@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     topAdsGrid.innerHTML = cardsHtml.join('');
     KosUtils.refreshIcons();
+    KosUtils.updateGlobalCompareUI();
     requestAnimationFrame(updateCarouselControls);
   }
 

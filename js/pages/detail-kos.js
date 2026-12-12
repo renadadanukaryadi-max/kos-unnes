@@ -344,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div><h2 class="section-title">Kos Lain yang Mungkin Cocok</h2><p class="section-subtitle">Pilihan dari data kos yang tersedia di sekitar UNNES.</p></div>
           <a href="cari-kos.html" class="btn btn-outline-primary btn-sm">Lihat semua kos</a>
         </div>
-        <div id="detailRecommendationsGrid" class="kos-grid">${recommendedKos.map((item) => KosUtils.renderKosCard(item)).join('')}</div>
+        <div id="detailRecommendationsGrid" class="kos-grid">${recommendedKos.map((item) => KosUtils.renderKosCard(item, { enableDiscoveryActions: true })).join('')}</div>
       </section>
     ` : ''}
 

@@ -2,6 +2,8 @@
  * Utilitas global, sanitasi HTML, tanggal lokal, dan renderer kartu kos.
  */
 const KosUtils = {
+  globalCompareIds: new Set(),
+
   escapeHTML(value) {
     return String(value ?? '')
       .replace(/&/g, '&amp;')
@@ -649,8 +651,140 @@ const KosUtils = {
     overlay.querySelector('.kos-dialog-close').focus();
   },
 
+  updateGlobalCompareUI() {
+    const allKos = AppStorage.getKosList();
+    const validIds = new Set(allKos.map((kos) => kos.id));
+    Array.from(this.globalCompareIds).forEach((id) => {
+      if (!validIds.has(id)) this.globalCompareIds.delete(id);
+    });
+
+    let bar = document.getElementById('globalKosCompareBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'globalKosCompareBar';
+      bar.className = 'compare-selection-bar global-compare-bar';
+      bar.hidden = true;
+      bar.innerHTML =
+        '<div><strong><span data-global-compare-count>0</span> kos dipilih</strong>' +
+        '<small>Pilih dua hingga tiga kos untuk dibandingkan.</small></div>' +
+        '<div class="compare-selection-actions">' +
+        '<button type="button" class="btn btn-outline btn-sm" data-global-compare-clear>Hapus pilihan</button>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-global-compare-open disabled>Bandingkan</button></div>';
+      document.body.appendChild(bar);
+
+      bar.querySelector('[data-global-compare-clear]').addEventListener('click', () => {
+        this.globalCompareIds.clear();
+        this.updateGlobalCompareUI();
+      });
+      bar.querySelector('[data-global-compare-open]').addEventListener('click', () => {
+        this.openKosComparison(Array.from(this.globalCompareIds));
+      });
+    }
+
+    const count = this.globalCompareIds.size;
+    bar.hidden = count === 0;
+    bar.querySelector('[data-global-compare-count]').textContent = String(count);
+    bar.querySelector('[data-global-compare-open]').disabled = count < 2;
+    document.querySelectorAll('[data-compare-id]').forEach((button) => {
+      const selected = this.globalCompareIds.has(button.dataset.compareId);
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+      const label = button.querySelector('span');
+      if (label && button.closest('#cariKosGrid') === null) {
+        label.textContent = selected ? 'Dipilih' : 'Bandingkan';
+      }
+    });
+  },
+
+  toggleGlobalCompare(kosId) {
+    const exists = this.globalCompareIds.has(kosId);
+    if (exists) {
+      this.globalCompareIds.delete(kosId);
+    } else if (this.globalCompareIds.size < 3) {
+      this.globalCompareIds.add(kosId);
+    } else {
+      this.showToast('Perbandingan dibatasi maksimal 3 kos.', true);
+      return;
+    }
+
+    this.updateGlobalCompareUI();
+    this.showToast(
+      exists ? 'Kos dihapus dari pilihan perbandingan.' : 'Kos ditambahkan ke pilihan perbandingan.',
+      false,
+      'info'
+    );
+  },
+
+  openKosComparison(kosIds = []) {
+    const allKos = AppStorage.getKosList();
+    const selected = kosIds
+      .slice(0, 3)
+      .map((id) => allKos.find((kos) => kos.id === id))
+      .filter(Boolean);
+
+    if (selected.length < 2) {
+      this.showToast('Pilih minimal dua kos untuk membandingkan.', true);
+      return;
+    }
+
+    const previousFocus = document.activeElement;
+    const rows = [
+      ['Harga / bulan', (kos) => this.formatRupiah(kos.harga)],
+      ['Wilayah', (kos) => kos.lokasi || '—'],
+      ['Tipe', (kos) => kos.tipe || '—'],
+      ['Jarak ke UNNES', (kos) => kos.jarakText || '—'],
+      ['Kamar tersedia', (kos) => (Number(kos.kamarTersedia) || 0) + ' / ' + (Number(kos.totalKamar) || '—')],
+      ['Fasilitas', (kos) => (kos.fasilitas || []).join(', ') || '—']
+    ];
+
+    const overlay = document.createElement('div');
+    overlay.className = 'kos-compare-backdrop';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'globalKosCompareTitle');
+    overlay.innerHTML =
+      '<section class="kos-compare-dialog" tabindex="-1">' +
+        '<header><div><p>Perbandingan kos</p><h2 id="globalKosCompareTitle">Bandingkan pilihanmu</h2></div>' +
+        '<button type="button" class="kos-dialog-close" aria-label="Tutup perbandingan">×</button></header>' +
+        '<div class="kos-compare-scroll"><table><thead><tr><th>Detail</th>' +
+          selected.map((kos) => '<th>' + this.escapeHTML(kos.nama) + '</th>').join('') +
+        '</tr></thead><tbody>' +
+          rows.map((row) => '<tr><th>' + row[0] + '</th>' +
+            selected.map((kos) => '<td>' + this.escapeHTML(row[1](kos)) + '</td>').join('') +
+          '</tr>').join('') +
+        '</tbody></table></div></section>';
+
+    document.body.appendChild(overlay);
+    this.refreshIcons();
+    requestAnimationFrame(() => overlay.classList.add('open'));
+
+    const close = () => {
+      document.removeEventListener('keydown', onKey);
+      overlay.classList.remove('open');
+      window.setTimeout(() => {
+        overlay.remove();
+        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+      }, this.prefersReducedMotion() ? 0 : 180);
+    };
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        close();
+        return;
+      }
+      this.trapFocus(overlay, event);
+    };
+
+    document.addEventListener('keydown', onKey);
+    overlay.querySelector('.kos-dialog-close').addEventListener('click', close);
+    overlay.addEventListener('click', (event) => { if (event.target === overlay) close(); });
+    overlay.querySelector('.kos-dialog-close').focus();
+  },
+
   bindFavoriteButtons(container) {
     if (!container) return;
+    this.updateGlobalCompareUI();
+    if (container.dataset.kosActionsBound === 'true') return;
+    container.dataset.kosActionsBound = 'true';
     container.addEventListener('click', (e) => {
       const favBtn = e.target.closest('[data-fav-id]');
       if (favBtn) {
@@ -663,6 +797,23 @@ const KosUtils = {
           added ? 'Kos ditambahkan ke daftar Favorit.' : 'Kos dihapus dari Favorit.'
         );
         return;
+      }
+
+      if (container.id !== 'cariKosGrid') {
+        const quickViewButton = e.target.closest('[data-quickview-id]');
+        if (quickViewButton) {
+          e.stopPropagation();
+          const kos = AppStorage.getKosList().find((item) => item.id === quickViewButton.dataset.quickviewId);
+          if (kos) this.openKosQuickView(kos);
+          return;
+        }
+
+        const compareButton = e.target.closest('[data-compare-id]');
+        if (compareButton) {
+          e.stopPropagation();
+          this.toggleGlobalCompare(compareButton.dataset.compareId);
+          return;
+        }
       }
 
       if (e.target.closest('a, button')) return;

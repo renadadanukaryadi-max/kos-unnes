@@ -96,6 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     KosUtils.refreshIcons();
+    KosUtils.updateGlobalCompareUI();
   }
 
   grid.addEventListener('click', (e) => {

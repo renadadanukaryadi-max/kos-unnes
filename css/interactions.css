@@ -256,3 +256,6 @@
  .hero .hero-kos-counter{animation:heroContentEnter 480ms var(--ease-out) 280ms both;}
 }
 .price-range-control input[type=range]:focus{z-index:3;}
+
+/* Shared compare tray for property cards outside the search results controller. */
+.global-compare-bar{z-index:82;}
