@@ -144,11 +144,19 @@ document.addEventListener('DOMContentLoaded', () => {
     KosUtils.refreshIcons();
   }
 
-  listEl.addEventListener('click', (e) => {
+  listEl.addEventListener('click', async (e) => {
     const cancelBtn = e.target.closest('.js-cancel-booking');
     if (!cancelBtn) return;
     const bookingId = cancelBtn.getAttribute('data-booking-id');
-    if (!window.confirm(`Batalkan pesanan ${bookingId}?`)) return;
+    const confirmed = await KosUtils.confirmModal({
+      title: 'Batalkan Pesanan?',
+      message: `Pesanan ${bookingId} akan dibatalkan dan tidak dapat dikembalikan.`,
+      confirmText: 'Ya, Batalkan',
+      cancelText: 'Kembali',
+      variant: 'danger',
+      icon: 'alert-triangle'
+    });
+    if (!confirmed) return;
     const res = BookingModule.updateStatus(
       bookingId,
       BookingModule.STATUS.CANCELLED,

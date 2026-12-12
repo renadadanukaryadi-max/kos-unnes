@@ -145,10 +145,19 @@ document.addEventListener('DOMContentLoaded', () => {
   statusFilter.addEventListener('change', renderTable);
   if (searchInput) searchInput.addEventListener('input', renderTable);
 
-  tableBody.addEventListener('click', (e) => {
+  tableBody.addEventListener('click', async (e) => {
     const accBtn = e.target.closest('.js-acc-booking');
     if (accBtn) {
       const bookingId = accBtn.getAttribute('data-booking-id');
+      const confirmed = await KosUtils.confirmModal({
+        title: 'Konfirmasi (ACC) Pesanan?',
+        message: `Pesanan ${bookingId} akan dikonfirmasi dan stok kamar tersedia akan dikurangi 1.`,
+        confirmText: 'Ya, ACC Pesanan',
+        cancelText: 'Batal',
+        variant: 'primary',
+        icon: 'check-circle'
+      });
+      if (!confirmed) return;
       const res = BookingModule.updateStatus(bookingId, BookingModule.STATUS.CONFIRMED, currentAdmin);
       if (!res.ok) {
         KosUtils.showToast(res.message || 'Gagal mengonfirmasi pesanan.', true);
@@ -163,7 +172,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const rejectBtn = e.target.closest('.js-reject-booking');
     if (rejectBtn) {
       const bookingId = rejectBtn.getAttribute('data-booking-id');
-      const reason = window.prompt('Masukkan alasan penolakan / pembatalan (opsional):', '');
+      const reason = await KosUtils.promptModal({
+        title: 'Batalkan / Tolak Pesanan',
+        message: `Masukkan alasan pembatalan untuk pesanan ${bookingId} (opsional):`,
+        placeholder: 'Mis. Kamar sudah penuh atau pemesan membatalkan',
+        confirmText: 'Batalkan Pesanan',
+        cancelText: 'Kembali'
+      });
       if (reason === null) return;
       const res = BookingModule.updateStatus(
         bookingId,

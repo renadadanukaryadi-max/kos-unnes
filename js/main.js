@@ -102,7 +102,7 @@ const KosUtils = {
     }
   },
 
-  showToast(message, isError = false) {
+  showToast(message, isError = false, type = '') {
     let container = document.getElementById('toastContainer');
     if (!container) {
       container = document.createElement('div');
@@ -112,16 +112,314 @@ const KosUtils = {
       document.body.appendChild(container);
     }
 
+    const variantClass = isError ? 'toast-error' : type === 'info' ? 'toast-info' : 'toast-success';
+    const iconName = isError ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle';
+
     const toast = document.createElement('div');
-    toast.className = `toast ${isError ? 'toast-error' : 'toast-success'}`;
+    toast.className = `toast ${variantClass}`;
     toast.setAttribute('role', 'status');
-    toast.innerHTML = `<i data-lucide="${isError ? 'alert-circle' : 'check-circle'}" width="18" height="18" aria-hidden="true"></i><span>${this.escapeHTML(message)}</span>`;
+    toast.innerHTML = `
+      <i data-lucide="${iconName}" width="18" height="18" aria-hidden="true"></i>
+      <span>${this.escapeHTML(message)}</span>
+      <button type="button" class="toast-close" aria-label="Tutup notifikasi">
+        <i data-lucide="x" width="15" height="15" aria-hidden="true"></i>
+      </button>
+    `;
     container.appendChild(toast);
     this.refreshIcons();
 
-    setTimeout(() => {
-      toast.remove();
-    }, 2800);
+    const dismiss = () => {
+      if (toast.classList.contains('toast-exit')) return;
+      toast.classList.add('toast-exit');
+      setTimeout(() => toast.remove(), 220);
+    };
+
+    const closeBtn = toast.querySelector('.toast-close');
+    if (closeBtn) closeBtn.addEventListener('click', dismiss);
+
+    setTimeout(dismiss, 3200);
+  },
+
+  prefersReducedMotion() {
+    return (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  },
+
+  initScrollReveal(root = document) {
+    const targets = root.querySelectorAll('.reveal-on-scroll, .reveal-stagger');
+    if (!targets.length) return;
+
+    if (this.prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+      targets.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -24px 0px' }
+    );
+
+    targets.forEach((el) => {
+      if (!el.classList.contains('is-visible')) {
+        observer.observe(el);
+      }
+    });
+  },
+
+  animateCounters(root = document) {
+    const els = root.querySelectorAll('[data-count-to]');
+    if (!els.length) return;
+
+    const reduce = this.prefersReducedMotion();
+    els.forEach((el) => {
+      const target = Number(el.getAttribute('data-count-to'));
+      const prefix = el.getAttribute('data-count-prefix') || '';
+      const suffix = el.getAttribute('data-count-suffix') || '';
+      const isCurrency = el.getAttribute('data-count-currency') === '1';
+
+      if (!Number.isFinite(target) || reduce) {
+        el.textContent = isCurrency
+          ? this.formatRupiah(target || 0)
+          : `${prefix}${target}${suffix}`;
+        return;
+      }
+
+      const duration = 520;
+      const start = performance.now();
+      const step = (now) => {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = isCurrency
+          ? this.formatRupiah(current)
+          : `${prefix}${current}${suffix}`;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        }
+      };
+      requestAnimationFrame(step);
+    });
+  },
+
+  confirmModal({
+    title = 'Konfirmasi Tindakan',
+    message = 'Apakah Anda yakin ingin melanjutkan?',
+    confirmText = 'Ya, Lanjutkan',
+    cancelText = 'Batal',
+    variant = 'primary',
+    icon = 'help-circle'
+  } = {}) {
+    return new Promise((resolve) => {
+      const prevFocus = document.activeElement;
+      const backdrop = document.createElement('div');
+      backdrop.className = 'app-modal-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-labelledby', 'appModalTitle');
+
+      const iconClass = variant === 'danger' ? 'danger' : variant === 'warning' ? 'warning' : '';
+      const confirmBtnClass = variant === 'danger' ? 'btn btn-danger-outline' : 'btn btn-primary';
+
+      backdrop.innerHTML = `
+        <div class="app-modal">
+          <div class="app-modal-header">
+            <div class="app-modal-icon ${iconClass}">
+              <i data-lucide="${this.escapeHTML(icon)}" width="20" height="20" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h3 id="appModalTitle" class="app-modal-title">${this.escapeHTML(title)}</h3>
+            </div>
+          </div>
+          <div class="app-modal-body">${this.escapeHTML(message)}</div>
+          <div class="app-modal-footer">
+            <button type="button" class="btn btn-outline btn-sm js-modal-cancel">${this.escapeHTML(cancelText)}</button>
+            <button type="button" class="${confirmBtnClass} btn-sm js-modal-confirm">${this.escapeHTML(confirmText)}</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(backdrop);
+      this.refreshIcons();
+
+      requestAnimationFrame(() => backdrop.classList.add('open'));
+
+      const cancelBtn = backdrop.querySelector('.js-modal-cancel');
+      const confirmBtn = backdrop.querySelector('.js-modal-confirm');
+      confirmBtn.focus();
+
+      const cleanup = (result) => {
+        document.removeEventListener('keydown', onKey);
+        backdrop.classList.remove('open');
+        setTimeout(() => {
+          backdrop.remove();
+          if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+          resolve(result);
+        }, 180);
+      };
+
+      const onKey = (e) => {
+        if (e.key === 'Escape') cleanup(false);
+      };
+      document.addEventListener('keydown', onKey);
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) cleanup(false);
+      });
+      cancelBtn.addEventListener('click', () => cleanup(false));
+      confirmBtn.addEventListener('click', () => cleanup(true));
+    });
+  },
+
+  promptModal({
+    title = 'Masukkan Keterangan',
+    message = '',
+    placeholder = 'Tulis di sini...',
+    defaultValue = '',
+    confirmText = 'Simpan',
+    cancelText = 'Batal'
+  } = {}) {
+    return new Promise((resolve) => {
+      const prevFocus = document.activeElement;
+      const backdrop = document.createElement('div');
+      backdrop.className = 'app-modal-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-labelledby', 'appPromptTitle');
+
+      backdrop.innerHTML = `
+        <div class="app-modal">
+          <div class="app-modal-header">
+            <div class="app-modal-icon warning">
+              <i data-lucide="edit-3" width="20" height="20" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h3 id="appPromptTitle" class="app-modal-title">${this.escapeHTML(title)}</h3>
+            </div>
+          </div>
+          <div class="app-modal-body">
+            ${message ? `<p style="margin-bottom:10px;">${this.escapeHTML(message)}</p>` : ''}
+            <input type="text" class="form-control js-prompt-input" placeholder="${this.escapeHTML(placeholder)}" value="${this.escapeHTML(defaultValue)}">
+          </div>
+          <div class="app-modal-footer">
+            <button type="button" class="btn btn-outline btn-sm js-modal-cancel">${this.escapeHTML(cancelText)}</button>
+            <button type="button" class="btn btn-primary btn-sm js-modal-confirm">${this.escapeHTML(confirmText)}</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(backdrop);
+      this.refreshIcons();
+      requestAnimationFrame(() => backdrop.classList.add('open'));
+
+      const input = backdrop.querySelector('.js-prompt-input');
+      const cancelBtn = backdrop.querySelector('.js-modal-cancel');
+      const confirmBtn = backdrop.querySelector('.js-modal-confirm');
+      input.focus();
+
+      const cleanup = (result) => {
+        document.removeEventListener('keydown', onKey);
+        backdrop.classList.remove('open');
+        setTimeout(() => {
+          backdrop.remove();
+          if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+          resolve(result);
+        }, 180);
+      };
+
+      const onKey = (e) => {
+        if (e.key === 'Escape') cleanup(null);
+        if (e.key === 'Enter') cleanup(input.value);
+      };
+      document.addEventListener('keydown', onKey);
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) cleanup(null);
+      });
+      cancelBtn.addEventListener('click', () => cleanup(null));
+      confirmBtn.addEventListener('click', () => cleanup(input.value));
+    });
+  },
+
+  openLightbox(images = [], startIndex = 0, title = 'Galeri Kos') {
+    if (!Array.isArray(images) || images.length === 0) return;
+    let current = Math.max(0, Math.min(startIndex, images.length - 1));
+    const prevFocus = document.activeElement;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'lightbox-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-label', `Pratinjau Foto ${title}`);
+
+    backdrop.innerHTML = `
+      <button type="button" class="lightbox-close" aria-label="Tutup pratinjau">
+        <i data-lucide="x" width="22" height="22" aria-hidden="true"></i>
+      </button>
+      ${
+        images.length > 1
+          ? `<button type="button" class="lightbox-nav lightbox-prev" aria-label="Foto sebelumnya">
+               <i data-lucide="chevron-left" width="24" height="24" aria-hidden="true"></i>
+             </button>
+             <button type="button" class="lightbox-nav lightbox-next" aria-label="Foto berikutnya">
+               <i data-lucide="chevron-right" width="24" height="24" aria-hidden="true"></i>
+             </button>`
+          : ''
+      }
+      <div class="lightbox-stage">
+        <img src="${this.escapeHTML(images[current])}" alt="${this.escapeHTML(title)}">
+        <div class="lightbox-caption">${this.escapeHTML(title)} &middot; Foto ${current + 1} dari ${images.length}</div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+    this.refreshIcons();
+    requestAnimationFrame(() => backdrop.classList.add('open'));
+
+    const imgEl = backdrop.querySelector('.lightbox-stage img');
+    const captionEl = backdrop.querySelector('.lightbox-caption');
+    const closeBtn = backdrop.querySelector('.lightbox-close');
+    closeBtn.focus();
+
+    const updateSlide = (nextIndex) => {
+      current = (nextIndex + images.length) % images.length;
+      imgEl.src = images[current];
+      captionEl.textContent = `${title} · Foto ${current + 1} dari ${images.length}`;
+    };
+
+    const close = () => {
+      document.removeEventListener('keydown', onKey);
+      backdrop.classList.remove('open');
+      setTimeout(() => {
+        backdrop.remove();
+        if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+      }, 180);
+    };
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft' && images.length > 1) updateSlide(current - 1);
+      if (e.key === 'ArrowRight' && images.length > 1) updateSlide(current + 1);
+    };
+    document.addEventListener('keydown', onKey);
+
+    closeBtn.addEventListener('click', close);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) close();
+    });
+    const prevBtn = backdrop.querySelector('.lightbox-prev');
+    const nextBtn = backdrop.querySelector('.lightbox-next');
+    if (prevBtn) prevBtn.addEventListener('click', () => updateSlide(current - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => updateSlide(current + 1));
   },
 
   getTipeBadgeClass(tipe) {

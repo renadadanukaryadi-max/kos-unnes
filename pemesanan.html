@@ -27,6 +27,35 @@
     </section>
 
     <div class="container" id="pemesananContainer">
+      <div class="booking-stepper" id="bookingStepper" aria-label="Tahapan Pemesanan">
+        <div class="stepper-list">
+          <div class="stepper-step active" data-step="1">
+            <div class="stepper-circle">1</div>
+            <div class="stepper-meta">
+              <div class="stepper-title">Data Pemesan</div>
+              <div class="stepper-desc">Isi kontak &amp; jadwal sewa</div>
+            </div>
+          </div>
+          <div class="stepper-step" data-step="2">
+            <div class="stepper-circle">2</div>
+            <div class="stepper-meta">
+              <div class="stepper-title">Tinjau &amp; Konfirmasi</div>
+              <div class="stepper-desc">Periksa rincian pesanan</div>
+            </div>
+          </div>
+          <div class="stepper-step" data-step="3">
+            <div class="stepper-circle">3</div>
+            <div class="stepper-meta">
+              <div class="stepper-title">Menunggu ACC</div>
+              <div class="stepper-desc">Konfirmasi via WhatsApp</div>
+            </div>
+          </div>
+        </div>
+        <div class="stepper-progress-bar" aria-hidden="true">
+          <div class="stepper-progress-fill" id="stepperProgressFill" style="width: 33%;"></div>
+        </div>
+      </div>
+
       <div class="booking-layout">
         <!-- Formulir Pemesanan -->
         <form id="bookingForm" class="booking-form-card">
@@ -50,22 +79,26 @@
             <div class="form-field">
               <label for="bookingNama">Nama Lengkap</label>
               <input type="text" id="bookingNama" class="form-control" placeholder="Nama lengkap Anda" required>
+              <div class="field-feedback" id="feedbackNama" aria-live="polite"></div>
             </div>
             <div class="form-field">
               <label for="bookingWa">Nomor WhatsApp</label>
               <input type="tel" id="bookingWa" class="form-control" placeholder="0812xxxxxxxx" required>
+              <div class="field-feedback" id="feedbackWa" aria-live="polite"></div>
             </div>
           </div>
 
           <div class="form-field">
             <label for="bookingEmail">Email</label>
             <input type="email" id="bookingEmail" class="form-control" placeholder="nama@gmail.com" required>
+            <div class="field-feedback" id="feedbackEmail" aria-live="polite"></div>
           </div>
 
           <div class="form-grid-2">
             <div class="form-field">
               <label for="bookingTanggal">Tanggal Mulai Menempati Kos</label>
               <input type="date" id="bookingTanggal" class="form-control" required>
+              <div class="field-feedback" id="feedbackTanggal" aria-live="polite"></div>
             </div>
             <div class="form-field">
               <label for="bookingDurasi">Durasi Sewa</label>

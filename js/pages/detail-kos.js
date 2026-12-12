@@ -69,12 +69,16 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="detail-gallery">
           <div class="detail-gallery-main">
             <img id="mainGalleryImg" src="${KosUtils.escapeHTML(gallery[0])}" alt="${safeName}">
+            <button type="button" id="detailGalleryZoomBtn" class="detail-gallery-zoom" aria-label="Perbesar pratinjau foto">
+              <i data-lucide="maximize-2" width="14" height="14" aria-hidden="true"></i>
+              <span>Pratinjau (${gallery.length} foto)</span>
+            </button>
           </div>
           <div class="detail-gallery-thumbs">
             ${gallery
               .map(
                 (src, idx) => `
-                  <button type="button" class="detail-thumb ${idx === 0 ? 'active' : ''}" data-thumb-src="${KosUtils.escapeHTML(src)}" aria-label="Tampilkan foto ${idx + 1}">
+                  <button type="button" class="detail-thumb ${idx === 0 ? 'active' : ''}" data-thumb-index="${idx}" data-thumb-src="${KosUtils.escapeHTML(src)}" aria-label="Tampilkan foto ${idx + 1}">
                     <img src="${KosUtils.escapeHTML(src)}" alt="Foto ${safeName} ${idx + 1}">
                   </button>
                 `
@@ -114,22 +118,78 @@ document.addEventListener('DOMContentLoaded', () => {
 
           <section class="detail-section">
             <h2 class="detail-card-title">Fasilitas Kamar &amp; Umum</h2>
-            <div class="detail-facilities-grid">
-              <div>
-                <h3 class="facility-group-title">Fasilitas Kamar</h3>
-                <ul class="facility-list">
-                  ${(kos.fasilitasKamar || kos.fasilitas)
-                    .map((f) => `<li><i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(f)}</li>`)
-                    .join('')}
-                </ul>
-              </div>
-              <div>
-                <h3 class="facility-group-title">Fasilitas Umum</h3>
-                <ul class="facility-list">
-                  ${(kos.fasilitasUmum || kos.fasilitas)
-                    .map((f) => `<li><i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(f)}</li>`)
-                    .join('')}
-                </ul>
+            <div class="facility-tabs" role="tablist" aria-label="Kategori Fasilitas Kos">
+              <button
+                type="button"
+                class="facility-tab"
+                role="tab"
+                id="tab-fasilitas-kamar"
+                aria-selected="true"
+                aria-controls="panel-fasilitas-kamar"
+              >
+                <i data-lucide="bed-double" width="15" height="15" aria-hidden="true"></i>
+                Fasilitas Kamar (${(kos.fasilitasKamar || kos.fasilitas).length})
+              </button>
+              <button
+                type="button"
+                class="facility-tab"
+                role="tab"
+                id="tab-fasilitas-umum"
+                aria-selected="false"
+                aria-controls="panel-fasilitas-umum"
+                tabindex="-1"
+              >
+                <i data-lucide="building-2" width="15" height="15" aria-hidden="true"></i>
+                Fasilitas Umum (${(kos.fasilitasUmum || kos.fasilitas).length})
+              </button>
+              <button
+                type="button"
+                class="facility-tab"
+                role="tab"
+                id="tab-fasilitas-semua"
+                aria-selected="false"
+                aria-controls="panel-fasilitas-semua"
+                tabindex="-1"
+              >
+                <i data-lucide="layers" width="15" height="15" aria-hidden="true"></i>
+                Semua
+              </button>
+            </div>
+
+            <div class="facility-panel" role="tabpanel" id="panel-fasilitas-kamar" aria-labelledby="tab-fasilitas-kamar">
+              <ul class="facility-list">
+                ${(kos.fasilitasKamar || kos.fasilitas)
+                  .map((f) => `<li><i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(f)}</li>`)
+                  .join('')}
+              </ul>
+            </div>
+
+            <div class="facility-panel" role="tabpanel" id="panel-fasilitas-umum" aria-labelledby="tab-fasilitas-umum" hidden>
+              <ul class="facility-list">
+                ${(kos.fasilitasUmum || kos.fasilitas)
+                  .map((f) => `<li><i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(f)}</li>`)
+                  .join('')}
+              </ul>
+            </div>
+
+            <div class="facility-panel" role="tabpanel" id="panel-fasilitas-semua" aria-labelledby="tab-fasilitas-semua" hidden>
+              <div class="detail-facilities-grid">
+                <div>
+                  <h3 class="facility-group-title">Fasilitas Kamar</h3>
+                  <ul class="facility-list">
+                    ${(kos.fasilitasKamar || kos.fasilitas)
+                      .map((f) => `<li><i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(f)}</li>`)
+                      .join('')}
+                  </ul>
+                </div>
+                <div>
+                  <h3 class="facility-group-title">Fasilitas Umum</h3>
+                  <ul class="facility-list">
+                    ${(kos.fasilitasUmum || kos.fasilitas)
+                      .map((f) => `<li><i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(f)}</li>`)
+                      .join('')}
+                  </ul>
+                </div>
               </div>
             </div>
           </section>
@@ -284,13 +344,63 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
   `;
 
-  // Interaksi Galeri Thumbnail
+  // Interaksi Galeri Thumbnail + Pratinjau Lightbox
   const mainImg = document.getElementById('mainGalleryImg');
+  const zoomBtn = document.getElementById('detailGalleryZoomBtn');
+  let activeGalleryIndex = 0;
+
   document.querySelectorAll('.detail-thumb').forEach((btn) => {
     btn.addEventListener('click', () => {
-      mainImg.src = btn.getAttribute('data-thumb-src');
+      const nextSrc = btn.getAttribute('data-thumb-src');
+      activeGalleryIndex = Number(btn.getAttribute('data-thumb-index')) || 0;
+      if (mainImg && nextSrc) {
+        mainImg.style.opacity = '0.65';
+        mainImg.src = nextSrc;
+        requestAnimationFrame(() => {
+          mainImg.style.opacity = '1';
+        });
+      }
       document.querySelectorAll('.detail-thumb').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
+    });
+  });
+
+  if (mainImg) {
+    mainImg.addEventListener('click', () => KosUtils.openLightbox(gallery, activeGalleryIndex, kos.nama));
+  }
+  if (zoomBtn) {
+    zoomBtn.addEventListener('click', () => KosUtils.openLightbox(gallery, activeGalleryIndex, kos.nama));
+  }
+
+  // Interactive Facility Tabs (ARIA tablist + keyboard navigation)
+  const facilityTabs = Array.from(document.querySelectorAll('.facility-tab[role="tab"]'));
+  const facilityPanels = Array.from(document.querySelectorAll('.facility-panel[role="tabpanel"]'));
+
+  function activateFacilityTab(tab) {
+    facilityTabs.forEach((t) => {
+      const isSelected = t === tab;
+      t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      t.setAttribute('tabindex', isSelected ? '0' : '-1');
+    });
+    const targetId = tab.getAttribute('aria-controls');
+    facilityPanels.forEach((panel) => {
+      panel.hidden = panel.id !== targetId;
+    });
+  }
+
+  facilityTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateFacilityTab(tab));
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx = null;
+      if (e.key === 'ArrowRight') nextIdx = (index + 1) % facilityTabs.length;
+      if (e.key === 'ArrowLeft') nextIdx = (index - 1 + facilityTabs.length) % facilityTabs.length;
+      if (e.key === 'Home') nextIdx = 0;
+      if (e.key === 'End') nextIdx = facilityTabs.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        activateFacilityTab(facilityTabs[nextIdx]);
+        facilityTabs[nextIdx].focus();
+      }
     });
   });
 

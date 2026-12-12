@@ -110,7 +110,80 @@ document.addEventListener('DOMContentLoaded', () => {
   if (guestBanner) guestBanner.style.display = 'none';
 
   const originalLayout = container.querySelector('.booking-layout');
+  const stepperEl = document.getElementById('bookingStepper');
+  const stepperFillEl = document.getElementById('stepperProgressFill');
   let reviewCardEl = null;
+
+  function setStep(stepNumber) {
+    if (!stepperEl) return;
+    stepperEl.querySelectorAll('.stepper-step').forEach((stepEl) => {
+      const n = Number(stepEl.getAttribute('data-step'));
+      stepEl.classList.remove('active', 'done');
+      if (n < stepNumber) stepEl.classList.add('done');
+      else if (n === stepNumber) stepEl.classList.add('active');
+    });
+    if (stepperFillEl) {
+      const pct = stepNumber === 1 ? 33 : stepNumber === 2 ? 67 : 100;
+      stepperFillEl.style.width = `${pct}%`;
+    }
+  }
+
+  function setFieldValidation(inputEl, feedbackId, message) {
+    const field = inputEl ? inputEl.closest('.form-field') : null;
+    const fb = document.getElementById(feedbackId);
+    if (!field) return true;
+    if (message) {
+      field.classList.remove('is-valid');
+      field.classList.add('is-invalid');
+      if (fb) fb.textContent = message;
+      return false;
+    }
+    field.classList.remove('is-invalid');
+    if (String(inputEl.value || '').trim()) {
+      field.classList.add('is-valid');
+    } else {
+      field.classList.remove('is-valid');
+    }
+    if (fb) fb.textContent = '';
+    return true;
+  }
+
+  function validateSingleField(el) {
+    if (el === namaInput) {
+      return setFieldValidation(
+        namaInput,
+        'feedbackNama',
+        namaInput.value.trim().length >= 2 ? '' : 'Nama lengkap minimal 2 karakter.'
+      );
+    }
+    if (el === waInput) {
+      return setFieldValidation(
+        waInput,
+        'feedbackWa',
+        KosUtils.validateWhatsApp(waInput.value)
+          ? ''
+          : 'Gunakan nomor WhatsApp valid (08xx / +628xx, 10–14 digit).'
+      );
+    }
+    if (el === emailInput) {
+      return setFieldValidation(
+        emailInput,
+        'feedbackEmail',
+        AuthModule.isValidEmail(emailInput.value) ? '' : 'Masukkan alamat email yang valid.'
+      );
+    }
+    if (el === tanggalInput) {
+      const today = KosUtils.getLocalDateString(0);
+      return setFieldValidation(
+        tanggalInput,
+        'feedbackTanggal',
+        tanggalInput.value && tanggalInput.value >= today
+          ? ''
+          : 'Tanggal mulai sewa tidak boleh di masa lalu.'
+      );
+    }
+    return true;
+  }
 
   function getSelectedKos() {
     const freshList = AppStorage.getKosList().filter((k) => Number(k.kamarTersedia) > 0);
@@ -157,17 +230,33 @@ document.addEventListener('DOMContentLoaded', () => {
   [kosSelect, namaInput, waInput, emailInput, tanggalInput, durasiSelect].forEach((el) => {
     el.addEventListener('input', () => {
       clearError();
+      if ([namaInput, waInput, emailInput, tanggalInput].includes(el)) {
+        validateSingleField(el);
+      }
       updateSummary();
     });
     el.addEventListener('change', () => {
       clearError();
+      if ([namaInput, waInput, emailInput, tanggalInput].includes(el)) {
+        validateSingleField(el);
+      }
       updateSummary();
+    });
+    el.addEventListener('blur', () => {
+      if ([namaInput, waInput, emailInput, tanggalInput].includes(el)) {
+        validateSingleField(el);
+      }
     });
   });
 
   function renderSuccessScreen(booking, waLink) {
-    container.innerHTML = `
-      <div class="booking-success-card">
+    setStep(3);
+    if (originalLayout) originalLayout.style.display = 'none';
+    if (reviewCardEl) reviewCardEl.remove();
+
+    const successEl = document.createElement('div');
+    successEl.className = 'booking-success-card kos-card-animate';
+    successEl.innerHTML = `
         <div class="booking-success-icon">
           <i data-lucide="clock" width="34" height="34" aria-hidden="true"></i>
         </div>
@@ -205,13 +294,14 @@ document.addEventListener('DOMContentLoaded', () => {
           </a>
           <a href="riwayat.html" class="btn btn-primary">Riwayat Pemesanan</a>
         </div>
-      </div>
     `;
+    container.appendChild(successEl);
     KosUtils.refreshIcons();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   function showReviewStep(kos, draft) {
+    setStep(2);
     if (originalLayout) originalLayout.style.display = 'none';
     if (reviewCardEl) reviewCardEl.remove();
 
@@ -219,7 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const total = kos.harga * durasiBulan;
 
     reviewCardEl = document.createElement('div');
-    reviewCardEl.className = 'booking-success-card';
+    reviewCardEl.className = 'booking-success-card kos-card-animate';
     reviewCardEl.style.textAlign = 'left';
     reviewCardEl.innerHTML = `
       <div style="margin-bottom: 18px;">
@@ -266,14 +356,18 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     document.getElementById('backToEditBtn').addEventListener('click', () => {
+      setStep(1);
       reviewCardEl.remove();
       reviewCardEl = null;
       if (originalLayout) originalLayout.style.display = '';
     });
 
-    document.getElementById('confirmToWaBtn').addEventListener('click', () => {
+    const confirmBtn = document.getElementById('confirmToWaBtn');
+    confirmBtn.addEventListener('click', () => {
       const reviewErr = document.getElementById('reviewErrorBox');
       reviewErr.style.display = 'none';
+      confirmBtn.disabled = true;
+      confirmBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span> Menyimpan Pesanan...';
 
       const res = BookingModule.create(
         {
@@ -289,6 +383,9 @@ document.addEventListener('DOMContentLoaded', () => {
       );
 
       if (!res.ok) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = '<i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i> Konfirmasi &amp; Kirim ke Admin via WhatsApp';
+        KosUtils.refreshIcons();
         reviewErr.textContent = res.message;
         reviewErr.style.display = 'block';
         return;
@@ -311,9 +408,16 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     clearError();
 
-    if (!KosUtils.validateWhatsApp(waInput.value)) {
-      showError('Format nomor WhatsApp tidak valid. Gunakan awalan 08 atau +628 (10-14 digit).');
-      waInput.focus();
+    const fieldsToCheck = [namaInput, waInput, emailInput, tanggalInput];
+    let firstInvalid = null;
+    fieldsToCheck.forEach((f) => {
+      const ok = validateSingleField(f);
+      if (!ok && !firstInvalid) firstInvalid = f;
+    });
+
+    if (firstInvalid) {
+      showError('Mohon periksa kembali kolom yang ditandai merah sebelum melanjutkan.');
+      firstInvalid.focus();
       return;
     }
 

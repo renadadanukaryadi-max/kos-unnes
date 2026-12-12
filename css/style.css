@@ -65,7 +65,23 @@
   --shadow-md: 0 6px 18px rgba(0, 7, 65, 0.08), 0 2px 6px rgba(0, 7, 65, 0.04);
   --shadow-lg: 0 16px 36px rgba(0, 7, 65, 0.12), 0 4px 12px rgba(0, 7, 65, 0.05);
 
-  --transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Motion Tokens (animation-systems) */
+  --dur-micro: 160ms;
+  --dur-ui: 220ms;
+  --dur-small: 280ms;
+  --dur-section: 520ms;
+  --dur-hero: 680ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --offset-sm: 12px;
+  --offset-md: 20px;
+
+  --transition: transform var(--dur-ui) var(--ease-out),
+    opacity var(--dur-ui) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-ui) var(--ease-out);
   --container-max: 1200px;
 }
 
@@ -78,7 +94,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   overflow-x: clip;
 }
 
@@ -186,9 +202,61 @@ ul, ol {
   border: 0;
 }
 
+/* Scroll Reveal & Motion Primitives */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(var(--offset-md));
+  transition: opacity var(--dur-section) var(--ease-out),
+    transform var(--dur-section) var(--ease-out);
+  will-change: opacity, transform;
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(var(--offset-sm));
+  transition: opacity var(--dur-section) var(--ease-out),
+    transform var(--dur-section) var(--ease-out);
+}
+
+.reveal-stagger.is-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-stagger.is-visible > *:nth-child(1) { transition-delay: 40ms; }
+.reveal-stagger.is-visible > *:nth-child(2) { transition-delay: 90ms; }
+.reveal-stagger.is-visible > *:nth-child(3) { transition-delay: 140ms; }
+.reveal-stagger.is-visible > *:nth-child(4) { transition-delay: 190ms; }
+.reveal-stagger.is-visible > *:nth-child(5) { transition-delay: 240ms; }
+.reveal-stagger.is-visible > *:nth-child(6) { transition-delay: 290ms; }
+
+@keyframes fadeRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--offset-sm));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .reveal-on-scroll,
+  .reveal-stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 
   *,

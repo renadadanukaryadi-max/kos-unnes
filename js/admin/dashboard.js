@@ -31,49 +31,49 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="stat-card">
         <div class="stat-icon stat-icon-green"><i data-lucide="building-2" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value">${totalKos}</div>
+          <div class="stat-value" data-count-to="${totalKos}">${totalKos}</div>
           <div class="stat-label">Total Kos Terdaftar</div>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon stat-icon-blue"><i data-lucide="door-open" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value">${totalKamar}</div>
+          <div class="stat-value" data-count-to="${totalKamar}">${totalKamar}</div>
           <div class="stat-label">Kamar Tersedia</div>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon stat-icon-amber"><i data-lucide="clipboard-list" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value">${totalBookings}</div>
+          <div class="stat-value" data-count-to="${totalBookings}">${totalBookings}</div>
           <div class="stat-label">Total Pemesanan</div>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon stat-icon-red"><i data-lucide="clock" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value">${pendingBookings}</div>
+          <div class="stat-value" data-count-to="${pendingBookings}">${pendingBookings}</div>
           <div class="stat-label">Menunggu Konfirmasi</div>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon stat-icon-amber"><i data-lucide="megaphone" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value">${activeAdsCount} / ${(typeof APP_CONFIG !== 'undefined' && APP_CONFIG.AD_MAX_SLOTS) || 3}</div>
+          <div class="stat-value" data-count-to="${activeAdsCount}" data-count-suffix=" / ${(typeof APP_CONFIG !== 'undefined' && APP_CONFIG.AD_MAX_SLOTS) || 3}">${activeAdsCount} / ${(typeof APP_CONFIG !== 'undefined' && APP_CONFIG.AD_MAX_SLOTS) || 3}</div>
           <div class="stat-label">Iklan Aktif Top 3</div>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon stat-icon-green"><i data-lucide="wallet" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value" style="font-size:1.25rem;">${KosUtils.formatRupiah(totalAdRevenue)}</div>
+          <div class="stat-value" style="font-size:1.25rem;" data-count-to="${totalAdRevenue}" data-count-currency="1">${KosUtils.formatRupiah(totalAdRevenue)}</div>
           <div class="stat-label">Total Pendapatan Iklan</div>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon stat-icon-blue"><i data-lucide="message-square" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value">${unreadChat}</div>
+          <div class="stat-value" data-count-to="${unreadChat}">${unreadChat}</div>
           <div class="stat-label">Chat Belum Dibaca</div>
         </div>
       </div>
@@ -138,6 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .join('');
 
     KosUtils.refreshIcons();
+    KosUtils.animateCounters(statsGrid);
   }
 
   renderDashboard();

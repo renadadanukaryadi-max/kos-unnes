@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  ownerForm.addEventListener('submit', (e) => {
+  ownerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearFormError();
 
@@ -259,9 +259,15 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     if (reassigned.length > 0) {
       const names = reassigned.map((k) => k.nama).join(', ');
-      if (!window.confirm(`Kos berikut sudah dimiliki akun lain dan akan dipindahkan: ${names}. Lanjutkan?`)) {
-        return;
-      }
+      const ok = await KosUtils.confirmModal({
+        title: 'Pindahkan Kepemilikan Kos?',
+        message: `Kos berikut sudah dimiliki akun lain dan akan dipindahkan: ${names}. Lanjutkan?`,
+        confirmText: 'Ya, Pindahkan',
+        cancelText: 'Batal',
+        variant: 'warning',
+        icon: 'alert-triangle'
+      });
+      if (!ok) return;
     }
 
     if (editingId) {
@@ -310,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTable();
   });
 
-  tableBody.addEventListener('click', (e) => {
+  tableBody.addEventListener('click', async (e) => {
     const editBtn = e.target.closest('.js-edit-owner');
     if (editBtn) {
       const owner = OwnerModule.getOwnerById(editBtn.getAttribute('data-id'));
@@ -323,7 +329,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const id = resetBtn.getAttribute('data-id');
       const owner = OwnerModule.getOwnerById(id);
       if (!owner) return;
-      if (!window.confirm(`Reset password untuk "${owner.nama}"? Password lama tidak akan berlaku.`)) return;
+      const ok = await KosUtils.confirmModal({
+        title: `Reset Password "${owner.nama}"?`,
+        message: 'Password lama tidak akan berlaku setelah direset.',
+        confirmText: 'Ya, Reset Password',
+        cancelText: 'Batal',
+        variant: 'warning',
+        icon: 'key-round'
+      });
+      if (!ok) return;
       const newPass = OwnerModule.generatePassword(10);
       const res = OwnerModule.resetPassword(id, newPass, currentAdmin);
       if (!res.ok) {
@@ -358,9 +372,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const id = delBtn.getAttribute('data-id');
       const owner = OwnerModule.getOwnerById(id);
       if (!owner) return;
-      if (!window.confirm(`Hapus akun pemilik "${owner.nama}"? Relasi pemilik pada kos terkait akan dilepas.`)) {
-        return;
-      }
+      const ok = await KosUtils.confirmModal({
+        title: `Hapus Akun "${owner.nama}"?`,
+        message: 'Relasi pemilik pada kos terkait akan dilepas.',
+        confirmText: 'Ya, Hapus Akun',
+        cancelText: 'Batal',
+        variant: 'danger',
+        icon: 'trash-2'
+      });
+      if (!ok) return;
       const res = OwnerModule.deleteOwner(id, currentAdmin);
       if (!res.ok) {
         KosUtils.showToast(res.message, true);

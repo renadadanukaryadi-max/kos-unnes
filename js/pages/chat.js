@@ -91,12 +91,48 @@ document.addEventListener('DOMContentLoaded', () => {
     return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
   }
 
-  function renderMessages() {
+  function renderMessages(smoothScroll = false) {
     if (!thread) return;
+    const latestThread = ChatModule.getThreadById(thread.id) || thread;
     const msgs = ChatModule.getMessages(thread.id, currentUser);
+    const hasUserMessages = msgs.some((m) => m.senderRole !== 'system');
+
+    if (msgs.length === 0 || !hasUserMessages) {
+      const systemHtml = msgs
+        .map(
+          (m) => `
+          <div class="chat-bubble-row system">
+            <div class="chat-bubble">${ChatModule.formatSafeMessageText(m.text)}</div>
+            <span class="chat-time">${KosUtils.escapeHTML(formatTime(m.createdAt))}</span>
+          </div>
+        `
+        )
+        .join('');
+
+      messagesEl.innerHTML = `
+        ${systemHtml}
+        <div class="chat-empty-state">
+          <div class="empty-state-icon" style="margin-bottom:10px;">
+            <i data-lucide="message-square" width="24" height="24" aria-hidden="true"></i>
+          </div>
+          <h3 style="font-size:1.02rem; margin-bottom:4px;">Mulai Percakapan dengan Admin</h3>
+          <p style="font-size:0.84rem; color:var(--text-secondary);">Tanyakan ketersediaan kamar, jadwal survei, atau fasilitas kos.</p>
+          <div class="chat-quick-prompts">
+            <button type="button" class="chat-quick-btn" data-quick-msg="Halo Admin, apakah masih ada kamar kosong?">Cek kamar kosong</button>
+            <button type="button" class="chat-quick-btn" data-quick-msg="Halo Admin, apakah bisa jadwalkan survei kos?">Jadwal survei</button>
+            <button type="button" class="chat-quick-btn" data-quick-msg="Halo Admin, bagaimana cara konfirmasi pesanan?">Cara konfirmasi</button>
+          </div>
+        </div>
+      `;
+      KosUtils.refreshIcons();
+      ChatModule.markRead(thread.id, 'student');
+      ChatModule.updateBadges();
+      return;
+    }
+
     let lastDate = '';
     const html = msgs
-      .map((m) => {
+      .map((m, idx) => {
         const dateLabel = formatDateLabel(m.createdAt);
         const divider =
           dateLabel && dateLabel !== lastDate
@@ -118,19 +154,30 @@ document.addEventListener('DOMContentLoaded', () => {
             ? 'Anda'
             : `${KosUtils.escapeHTML(m.senderNama || 'Admin')} (Admin)`;
 
+        const isLastMsg = idx === msgs.length - 1;
+        const statusHtml =
+          m.senderRole === 'student' && isLastMsg
+            ? latestThread.unreadAdmin === 0
+              ? '<span class="chat-status-read">&middot; Dibaca</span>'
+              : '<span>&middot; Terkirim</span>'
+            : '';
+
         return `
           ${divider}
           <div class="chat-bubble-row ${rowClass}">
             ${senderLabel ? `<span class="chat-sender-label">${senderLabel}</span>` : ''}
             <div class="chat-bubble">${ChatModule.formatSafeMessageText(m.text)}</div>
-            <span class="chat-time">${KosUtils.escapeHTML(formatTime(m.createdAt))}</span>
+            <span class="chat-time">${KosUtils.escapeHTML(formatTime(m.createdAt))} ${statusHtml}</span>
           </div>
         `;
       })
       .join('');
 
     messagesEl.innerHTML = html;
-    messagesEl.scrollTop = messagesEl.scrollHeight;
+    messagesEl.scrollTo({
+      top: messagesEl.scrollHeight,
+      behavior: smoothScroll && !KosUtils.prefersReducedMotion() ? 'smooth' : 'auto'
+    });
     ChatModule.markRead(thread.id, 'student');
     ChatModule.updateBadges();
   }
@@ -145,8 +192,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     inputEl.value = '';
     updateComposerState();
-    renderMessages();
+    renderMessages(true);
+    KosUtils.showToast('Pesan terkirim ke Admin.', false, 'info');
   }
+
+  messagesEl.addEventListener('click', (e) => {
+    const quickBtn = e.target.closest('[data-quick-msg]');
+    if (!quickBtn) return;
+    inputEl.value = quickBtn.getAttribute('data-quick-msg') || '';
+    updateComposerState();
+    inputEl.focus();
+  });
 
   inputEl.addEventListener('input', updateComposerState);
   inputEl.addEventListener('keydown', (e) => {

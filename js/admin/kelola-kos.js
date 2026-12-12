@@ -159,16 +159,21 @@ document.addEventListener('DOMContentLoaded', () => {
       renderKosTable();
     });
 
-    tableBody.addEventListener('click', (e) => {
+    tableBody.addEventListener('click', async (e) => {
       const delBtn = e.target.closest('.js-delete-kos');
       if (!delBtn) return;
       const kosId = delBtn.getAttribute('data-kos-id');
       const target = AppStorage.getKosList().find((k) => k.id === kosId);
       if (!target) return;
 
-      const okConfirm = window.confirm(
-        `Hapus "${target.nama}"?\n\nDampak:\n- Relasi akun pemilik pada kos ini akan dilepas.\n- Iklan Top 3 yang terkait dengan kos ini akan dihapus.\n- Riwayat pemesanan lama tetap tersimpan.`
-      );
+      const okConfirm = await KosUtils.confirmModal({
+        title: `Hapus "${target.nama}"?`,
+        message: 'Relasi akun pemilik dan iklan Top 3 yang terkait dengan kos ini akan dihapus. Riwayat pemesanan lama tetap tersimpan.',
+        confirmText: 'Ya, Hapus Kos',
+        cancelText: 'Batal',
+        variant: 'danger',
+        icon: 'trash-2'
+      });
       if (!okConfirm) return;
 
       const updated = AppStorage.getKosList().filter((k) => k.id !== kosId);
@@ -184,10 +189,15 @@ document.addEventListener('DOMContentLoaded', () => {
       renderKosTable();
     });
 
-    resetDefaultBtn.addEventListener('click', () => {
-      const okConfirm = window.confirm(
-        'Reset daftar kos ke data default?\n\nPeringatan:\n- Kos tambahan/edit manual akan dikembalikan ke awal.\n- Relasi pemilik pada kos akan dilepas.\n- Iklan Top 3 yang menunjuk kos yang hilang akan dihapus.\n- Akun pengguna, pemilik, booking, dan chat TIDAK dihapus.'
-      );
+    resetDefaultBtn.addEventListener('click', async () => {
+      const okConfirm = await KosUtils.confirmModal({
+        title: 'Reset Data Kos ke Default?',
+        message: 'Kos tambahan/edit manual akan dikembalikan ke awal dan relasi pemilik dilepas. Akun pengguna, pemilik, booking, dan chat tidak dihapus.',
+        confirmText: 'Ya, Reset Data',
+        cancelText: 'Batal',
+        variant: 'warning',
+        icon: 'rotate-ccw'
+      });
       if (!okConfirm) return;
 
       AppStorage.resetKosToDefault();

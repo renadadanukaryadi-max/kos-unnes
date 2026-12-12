@@ -214,16 +214,28 @@ const NavbarModule = {
         : `<span class="nav-badge nav-admin-chat-count" style="margin-left:auto; display:none;">0</span>`;
 
     sidebarContainer.innerHTML = `
-      <aside class="admin-sidebar">
-        <a href="dashboard.html" class="admin-brand">
-          <img src="../assets/images/logo/logo.svg" alt="Logo KosUNNES">
-          <div>
-            <span>KosUNNES</span>
-            <small>Panel Admin</small>
-          </div>
-        </a>
+      <aside class="admin-sidebar" id="adminSidebarAside">
+        <div class="admin-brand-row">
+          <a href="dashboard.html" class="admin-brand">
+            <img src="../assets/images/logo/logo.svg" alt="Logo KosUNNES">
+            <div>
+              <span>KosUNNES</span>
+              <small>Panel Admin</small>
+            </div>
+          </a>
+          <button
+            type="button"
+            class="admin-sidebar-toggle"
+            id="adminSidebarToggle"
+            aria-label="Buka Menu Admin"
+            aria-expanded="false"
+            aria-controls="adminSidebarNav"
+          >
+            <i data-lucide="menu" width="20" height="20" aria-hidden="true"></i>
+          </button>
+        </div>
 
-        <nav class="admin-nav" aria-label="Navigasi Admin">
+        <nav class="admin-nav" id="adminSidebarNav" aria-label="Navigasi Admin">
           <a href="dashboard.html" class="admin-nav-link ${activeMenu === 'dashboard' ? 'active' : ''}">
             <i data-lucide="layout-dashboard" width="18" height="18" aria-hidden="true"></i> Dashboard
           </a>
@@ -259,6 +271,15 @@ const NavbarModule = {
       </aside>
     `;
 
+    const sidebarAside = document.getElementById('adminSidebarAside');
+    const sidebarToggle = document.getElementById('adminSidebarToggle');
+    if (sidebarAside && sidebarToggle) {
+      sidebarToggle.addEventListener('click', () => {
+        const isOpen = sidebarAside.classList.toggle('mobile-open');
+        sidebarToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
+
     const logoutBtn = sidebarContainer.querySelector('.js-admin-logout');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', () => {
@@ -275,16 +296,28 @@ const NavbarModule = {
     if (!sidebarContainer) return;
 
     sidebarContainer.innerHTML = `
-      <aside class="admin-sidebar">
-        <a href="dashboard.html" class="admin-brand">
-          <img src="../assets/images/logo/logo.svg" alt="Logo KosUNNES">
-          <div>
-            <span>KosUNNES</span>
-            <small>Panel Pemilik</small>
-          </div>
-        </a>
+      <aside class="admin-sidebar" id="ownerSidebarAside">
+        <div class="admin-brand-row">
+          <a href="dashboard.html" class="admin-brand">
+            <img src="../assets/images/logo/logo.svg" alt="Logo KosUNNES">
+            <div>
+              <span>KosUNNES</span>
+              <small>Panel Pemilik</small>
+            </div>
+          </a>
+          <button
+            type="button"
+            class="admin-sidebar-toggle"
+            id="ownerSidebarToggle"
+            aria-label="Buka Menu Pemilik"
+            aria-expanded="false"
+            aria-controls="ownerSidebarNav"
+          >
+            <i data-lucide="menu" width="20" height="20" aria-hidden="true"></i>
+          </button>
+        </div>
 
-        <nav class="admin-nav" aria-label="Navigasi Pemilik Kos">
+        <nav class="admin-nav" id="ownerSidebarNav" aria-label="Navigasi Pemilik Kos">
           <a href="dashboard.html" class="admin-nav-link ${activeMenu === 'dashboard' ? 'active' : ''}">
             <i data-lucide="layout-dashboard" width="18" height="18" aria-hidden="true"></i> Dashboard
           </a>
@@ -303,6 +336,15 @@ const NavbarModule = {
         </div>
       </aside>
     `;
+
+    const ownerAside = document.getElementById('ownerSidebarAside');
+    const ownerToggle = document.getElementById('ownerSidebarToggle');
+    if (ownerAside && ownerToggle) {
+      ownerToggle.addEventListener('click', () => {
+        const isOpen = ownerAside.classList.toggle('mobile-open');
+        ownerToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
 
     const logoutBtn = sidebarContainer.querySelector('.js-owner-logout');
     if (logoutBtn) {

@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
     KosUtils.refreshIcons();
   }
 
-  listEl.addEventListener('click', (e) => {
+  listEl.addEventListener('click', async (e) => {
     const decBtn = e.target.closest('.js-dec-room');
     const incBtn = e.target.closest('.js-inc-room');
     const saveBtn = e.target.closest('.js-save-room');
@@ -151,16 +151,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const card = trigger.closest('[data-kos-card]');
     const alasan = card ? card.querySelector('.js-alasan').value : 'offline';
     const catatan = card ? card.querySelector('.js-catatan').value : '';
+    const kosName = card ? card.querySelector('h2')?.textContent || 'Kos' : 'Kos';
 
     let payload;
+    let actionLabel = '';
     if (decBtn) {
       payload = { delta: -1, alasan: alasan || 'offline', catatan };
+      actionLabel = `Kurangi 1 kamar tersedia untuk "${kosName}"?`;
     } else if (incBtn) {
       payload = { delta: 1, alasan: alasan || 'koreksi', catatan };
+      actionLabel = `Tambah 1 kamar tersedia untuk "${kosName}"?`;
     } else {
       const inp = card.querySelector('.js-set-input');
-      payload = { kamarTersedia: Number(inp.value), alasan, catatan };
+      const targetVal = Number(inp.value);
+      payload = { kamarTersedia: targetVal, alasan, catatan };
+      actionLabel = `Simpan jumlah kamar tersedia "${kosName}" menjadi ${targetVal} kamar?`;
     }
+
+    const confirmed = await KosUtils.confirmModal({
+      title: 'Konfirmasi Pembaruan Kamar',
+      message: `${actionLabel} Perubahan akan langsung tampil di halaman pencarian dan tercatat di riwayat.`,
+      confirmText: 'Ya, Perbarui',
+      cancelText: 'Batal',
+      variant: 'primary',
+      icon: 'bed-double'
+    });
+    if (!confirmed) return;
 
     const res = OwnerModule.updateAvailability(kosId, payload, currentOwner);
     if (!res.ok) {

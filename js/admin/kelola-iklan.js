@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAll();
   });
 
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     const fillBtn = e.target.closest('.js-fill-slot');
     if (fillBtn) {
       openCreateForm({ slot: Number(fillBtn.getAttribute('data-slot')) });
@@ -315,7 +315,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const stopBtn = e.target.closest('.js-stop-ad');
     if (stopBtn) {
       const id = stopBtn.getAttribute('data-id');
-      if (!window.confirm('Hentikan iklan ini sekarang? Slot akan kembali kosong di beranda.')) return;
+      const ok = await KosUtils.confirmModal({
+        title: 'Hentikan Iklan?',
+        message: 'Iklan ini akan dihentikan sekarang dan slot akan kembali kosong di beranda.',
+        confirmText: 'Ya, Hentikan',
+        cancelText: 'Batal',
+        variant: 'warning',
+        icon: 'pause-circle'
+      });
+      if (!ok) return;
       const res = AdModule.stop(id, currentAdmin);
       if (!res.ok) {
         KosUtils.showToast(res.message, true);
@@ -329,7 +337,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const delBtn = e.target.closest('.js-delete-ad');
     if (delBtn) {
       const id = delBtn.getAttribute('data-id');
-      if (!window.confirm('Hapus riwayat iklan ini secara permanen?')) return;
+      const ok = await KosUtils.confirmModal({
+        title: 'Hapus Riwayat Iklan?',
+        message: 'Riwayat iklan ini akan dihapus secara permanen.',
+        confirmText: 'Ya, Hapus',
+        cancelText: 'Batal',
+        variant: 'danger',
+        icon: 'trash-2'
+      });
+      if (!ok) return;
       AdModule.remove(id, currentAdmin);
       KosUtils.showToast('Iklan berhasil dihapus.');
       renderAll();

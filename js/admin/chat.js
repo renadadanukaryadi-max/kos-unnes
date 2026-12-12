@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const msgs = ChatModule.getMessages(thread.id, currentAdmin);
     let lastDate = '';
     messagesEl.innerHTML = msgs
-      .map((m) => {
+      .map((m, idx) => {
         const dateLabel = formatDateLabel(m.createdAt);
         const divider =
           dateLabel && dateLabel !== lastDate
@@ -140,18 +140,29 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `${KosUtils.escapeHTML(m.senderNama || 'Admin')} (Admin)`
             : KosUtils.escapeHTML(m.senderNama || thread.userNama);
 
+        const isLastMsg = idx === msgs.length - 1;
+        const statusHtml =
+          m.senderRole === 'admin' && isLastMsg
+            ? thread.unreadStudent === 0
+              ? '<span class="chat-status-read">&middot; Dibaca</span>'
+              : '<span>&middot; Terkirim</span>'
+            : '';
+
         return `
           ${divider}
           <div class="chat-bubble-row ${rowClass}">
             ${senderLabel ? `<span class="chat-sender-label">${senderLabel}</span>` : ''}
             <div class="chat-bubble">${ChatModule.formatSafeMessageText(m.text)}</div>
-            <span class="chat-time">${KosUtils.escapeHTML(formatTimeShort(m.createdAt))}</span>
+            <span class="chat-time">${KosUtils.escapeHTML(formatTimeShort(m.createdAt))} ${statusHtml}</span>
           </div>
         `;
       })
       .join('');
 
-    messagesEl.scrollTop = messagesEl.scrollHeight;
+    messagesEl.scrollTo({
+      top: messagesEl.scrollHeight,
+      behavior: !KosUtils.prefersReducedMotion() ? 'smooth' : 'auto'
+    });
     ChatModule.markRead(thread.id, 'admin');
     ChatModule.updateBadges();
     updateComposerState();

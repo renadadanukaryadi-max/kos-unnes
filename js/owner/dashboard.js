@@ -51,28 +51,28 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="stat-card">
         <div class="stat-icon stat-icon-green"><i data-lucide="building-2" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value">${ownedKos.length}</div>
+          <div class="stat-value" data-count-to="${ownedKos.length}">${ownedKos.length}</div>
           <div class="stat-label">Kos Dikelola</div>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon stat-icon-blue"><i data-lucide="door-open" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value">${totalTersedia} / ${totalKapasitas}</div>
+          <div class="stat-value" data-count-to="${totalTersedia}" data-count-suffix=" / ${totalKapasitas}">${totalTersedia} / ${totalKapasitas}</div>
           <div class="stat-label">Kamar Tersedia / Total</div>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon stat-icon-amber"><i data-lucide="clock" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value">${pendingCount}</div>
+          <div class="stat-value" data-count-to="${pendingCount}">${pendingCount}</div>
           <div class="stat-label">Pesanan Menunggu ACC</div>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon stat-icon-green"><i data-lucide="check-circle-2" width="24" height="24" aria-hidden="true"></i></div>
         <div>
-          <div class="stat-value">${confirmedCount}</div>
+          <div class="stat-value" data-count-to="${confirmedCount}">${confirmedCount}</div>
           <div class="stat-label">Pesanan Dikonfirmasi</div>
         </div>
       </div>
@@ -132,6 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     KosUtils.refreshIcons();
+    KosUtils.animateCounters(statsGrid);
   }
 
   if (typeof AppSync !== 'undefined') {

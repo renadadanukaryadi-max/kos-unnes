@@ -65,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="wilayah-distance">${KosUtils.escapeHTML(w.jarakKampus)}</div>
             <p class="wilayah-desc">${KosUtils.escapeHTML(w.deskripsi)}</p>
           </div>
+          <i data-lucide="arrow-up-right" width="16" height="16" class="wilayah-arrow" aria-hidden="true"></i>
         </a>
       `
     ).join('');
@@ -123,4 +124,5 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   KosUtils.refreshIcons();
+  KosUtils.initScrollReveal();
 });

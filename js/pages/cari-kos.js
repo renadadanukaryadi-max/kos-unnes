@@ -112,6 +112,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (emptyReset) emptyReset.addEventListener('click', resetFilters);
     } else {
       grid.innerHTML = filtered.map((k) => KosUtils.renderKosCard(k)).join('');
+      const cards = grid.querySelectorAll('.kos-card');
+      cards.forEach((card, idx) => {
+        card.classList.add('kos-card-animate');
+        card.style.animationDelay = `${Math.min(idx, 5) * 45}ms`;
+      });
     }
 
     KosUtils.refreshIcons();
@@ -130,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     sortSelect.value = 'default';
     applyAndRender();
+    KosUtils.showToast('Semua filter pencarian telah direset.', false, 'info');
   }
 
   if (mobileFilterToggle && filterPanel) {
