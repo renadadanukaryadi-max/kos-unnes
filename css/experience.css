@@ -151,19 +151,7 @@ a { text-underline-offset: 3px; }
   color: #FFFFFF;
   background: #062738;
 }
-.hero.hero-discovery::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -240px;
-  right: -160px;
-  width: 650px;
-  height: 650px;
-  border: 1px solid rgba(221,240,111,.12);
-  border-radius: 50%;
-  box-shadow: 0 0 0 70px rgba(221,240,111,.025), 0 0 0 140px rgba(221,240,111,.018);
-  pointer-events: none;
-}
+.hero.hero-discovery::before { content: none; }
 .hero.hero-discovery::after { content: none; }
 .hero-container { max-width: 1300px; }
 .hero-layout {
