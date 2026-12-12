@@ -5,7 +5,7 @@
 - \`editorial-service-booking\`: property imagery and information hierarchy lead the detail experience; booking is treated as a clear service flow with persistent context and operational states.
 - \`no-ai-design-slop\`: no decorative metrics, fabricated reviews, fake payment state, generic glass effects, or actions that only appear clickable.
 
-The KosUNNES navy/blue/yellow/gold identity and the existing Vanilla JavaScript architecture remain the product foundation. Editorial composition is used selectively rather than replacing the brand palette.
+The Zesty Resurgence palette from the supplied reference image is the visual foundation: lilac pink (#FFDEFD), lime (#DDFF00), vivid pink (#FF4C79), violet (#4712C4), deep teal (#00484F), and dark teal (#062738). The six reference gradients are exposed as shared CSS tokens and used selectively for navigation, hero, calls to action, status accents, charts, and supporting highlights. Light content surfaces are retained for readable forms, tables, property data, and chat.
 
 ## Existing behavior preserved
 - HTML5, CSS3, Vanilla JavaScript ES6+.
