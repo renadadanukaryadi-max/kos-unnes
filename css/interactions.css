@@ -1,0 +1,75 @@
+/* KosUNNES interaction and motion foundation. */
+:root {
+  --motion-feedback: 140ms;
+  --motion-hover: 170ms;
+  --motion-menu: 220ms;
+  --motion-overlay: 280ms;
+  --motion-reveal: 520ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-search-card .search-input-wrap {position:relative;}
+.hero-search-card .search-input-wrap.suggestions-open {z-index:30;}
+.hero-search-clear {
+  position:absolute;z-index:2;top:50%;right:10px;display:inline-grid;place-items:center;
+  width:30px;height:30px;border-radius:50%;color:var(--text-muted);background:transparent;
+  font-size:23px;line-height:1;transform:translateY(-50%);
+  transition:color var(--motion-feedback),background-color var(--motion-feedback);
+}
+.hero-search-clear:hover,.hero-search-clear:focus-visible {color:var(--navy);background:var(--bg-muted);}
+.hero-search-clear[hidden] {display:none;}
+.hero-search-card #heroQuery {padding-right:48px;}
+.hero-search-suggestions {
+  position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:40;
+  max-height:min(360px,55vh);overflow-y:auto;padding:7px;
+  border:1px solid var(--border-color);border-radius:var(--radius-lg);
+  background:var(--bg-surface);box-shadow:var(--shadow-lg);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(7px);
+  transition:opacity var(--motion-menu) var(--motion-ease),transform var(--motion-menu) var(--motion-ease),visibility var(--motion-menu);
+}
+.search-input-wrap.suggestions-open .hero-search-suggestions {opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);}
+.hero-search-option {
+  display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px;
+  padding:12px 13px;border-radius:10px;text-align:left;color:var(--text-main);
+  transition:background-color var(--motion-feedback),transform var(--motion-feedback);
+}
+.hero-search-option:hover,.hero-search-option.is-active,.hero-search-option:focus-visible {background:var(--primary-tint);}
+.hero-search-option:active {transform:scale(.99);}
+.hero-search-option-main,.hero-search-option-meta {display:flex;flex-direction:column;min-width:0;gap:2px;}
+.hero-search-option-main strong,.hero-search-option-meta strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem;}
+.hero-search-option-main small,.hero-search-option-meta small {color:var(--text-muted);font-size:.76rem;}
+.hero-search-option-meta {flex-shrink:0;text-align:right;}
+.hero-search-option-meta strong {color:var(--blue);}
+.hero-search-empty {padding:14px 12px;color:var(--text-muted);font-size:.88rem;}
+
+.kos-card {
+  transition:transform var(--motion-hover) var(--motion-ease),box-shadow var(--motion-hover) var(--motion-ease),border-color var(--motion-hover) var(--motion-ease);
+}
+.kos-card:active {transform:scale(.992);}
+.kos-card .kos-card-image img,.kos-card .kos-card-img img,.kos-card > a > img {transition:transform 320ms var(--motion-ease);}
+@media (hover:hover) and (pointer:fine) {
+  .kos-card:hover {transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+  .kos-card:hover .kos-card-image img,.kos-card:hover .kos-card-img img,.kos-card:hover > a > img {transform:scale(1.025);}
+}
+.scroll-progress-top {
+  --scroll-progress:0;position:fixed;right:24px;bottom:24px;z-index:70;
+  display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(6,42,120,.12);
+  border-radius:50%;color:#fff;background:var(--navy);box-shadow:var(--shadow-md);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);
+  transition:opacity var(--motion-menu) var(--motion-ease),transform var(--motion-menu) var(--motion-ease),background-color var(--motion-feedback),visibility var(--motion-menu);
+}
+.scroll-progress-top.is-visible {opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);}
+.scroll-progress-top:hover {background:var(--deep-blue);}
+.scroll-progress-top:active {transform:scale(.94);}
+.scroll-progress-top svg {position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible;}
+.scroll-progress-top circle {fill:none;stroke-width:2;}
+.scroll-progress-track {stroke:rgba(255,255,255,.28);}
+.scroll-progress-value {stroke:var(--yellow);stroke-linecap:round;stroke-dasharray:100.53;stroke-dashoffset:calc(100.53 * (1 - var(--scroll-progress)));transition:stroke-dashoffset 90ms linear;}
+.scroll-progress-top span {position:relative;z-index:1;margin-top:-2px;font-size:21px;line-height:1;}
+@media (max-width:768px) {
+  .scroll-progress-top {right:16px;bottom:18px;width:42px;height:42px;}
+  .hero-search-option {padding:13px 11px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .hero-search-suggestions,.hero-search-option,.hero-search-clear,.kos-card,.kos-card img,.scroll-progress-top,.scroll-progress-value {transition:none!important;animation:none!important;}
+  .kos-card:active,.scroll-progress-top:active {transform:none;}
+}
