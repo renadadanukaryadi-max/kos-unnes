@@ -502,30 +502,55 @@ const KosUtils = {
    * @param {{ rank?: number, sponsored?: boolean }} [options]
    */
   renderKosCard(kos, options = {}) {
+    const availableRooms = Math.max(0, Number(kos.kamarTersedia) || 0);
+    const totalRooms = Math.max(availableRooms, Number(kos.totalKamar) || 0);
+    const hasRoomData = totalRooms > 0;
+    const availabilityPercent = hasRoomData
+      ? Math.round(Math.min(100, (availableRooms / totalRooms) * 100))
+      : 0;
     const isFav = FavoriteModule.isFavorite(kos.id);
-    const derivedStatus = this.deriveRoomStatus(kos.kamarTersedia);
+    const derivedStatus = this.deriveRoomStatus(availableRooms);
     const tipeBadge = this.getTipeBadgeClass(kos.tipe);
     const statusBadge = this.getStatusBadgeClass(derivedStatus);
-    const statusLabel =
-      kos.kamarTersedia > 0
-        ? `${this.escapeHTML(derivedStatus)} (${kos.kamarTersedia} kamar)`
-        : 'Penuh';
+    const statusLabel = availableRooms > 0
+      ? `${this.escapeHTML(derivedStatus)} · ${availableRooms} kamar`
+      : 'Kamar penuh';
+
     const facilitiesHtml = (kos.fasilitas || [])
-      .slice(0, 4)
-      .map((f) => `<span class="facility-chip">${this.escapeHTML(f)}</span>`)
+      .slice(0, 3)
+      .map((facility) => `<span class="facility-chip">${this.escapeHTML(facility)}</span>`)
       .join('');
 
     const safeId = encodeURIComponent(kos.id);
     const safeName = this.escapeHTML(kos.nama);
-    const safeLokasi = this.escapeHTML(kos.lokasi);
-    const safeJarak = this.escapeHTML(kos.jarakText);
-    const safeFoto = this.escapeHTML(kos.foto);
+    const safeLokasi = this.escapeHTML(kos.lokasi || 'Gunungpati');
+    const safeJarak = this.escapeHTML(kos.jarakText || 'Jarak belum dicantumkan');
+    const safeFoto = this.escapeHTML(kos.foto || 'assets/images/kos/kos-1.svg');
+    const safeDeskripsi = this.escapeHTML(kos.deskripsi || '');
     const rankBadge = options.rank
       ? `<span class="badge badge-rank">#${Number(options.rank)}</span>`
       : '';
     const sponsoredBadge = options.sponsored
-      ? `<span class="badge badge-sponsored" title="Slot promosi berbayar">Iklan</span>`
+      ? '<span class="badge badge-sponsored" title="Slot promosi berbayar">Iklan</span>'
       : '';
+    const rating = Number(kos.rating);
+    const reviewCount = Math.max(0, Number(kos.jumlahUlasan) || 0);
+    const ratingHtml = Number.isFinite(rating) && reviewCount > 0
+      ? `<span class="kos-card-rating"><i data-lucide="star" width="14" height="14" aria-hidden="true"></i>${rating.toFixed(1)} <small>(${reviewCount})</small></span>`
+      : '<span class="kos-card-no-rating">Belum ada ulasan</span>';
+
+    const availabilityHtml = hasRoomData
+      ? `<div class="kos-card-availability">
+          <div class="kos-card-availability-meta">
+            <span>${availableRooms > 0 ? 'Kamar tersedia' : 'Saat ini penuh'}</span>
+            <strong>${availableRooms} <small>/ ${totalRooms}</small></strong>
+          </div>
+          <div class="kos-card-availability-track" role="progressbar" aria-label="Ketersediaan kamar ${safeName}" aria-valuemin="0" aria-valuemax="${totalRooms}" aria-valuenow="${availableRooms}">
+            <span style="width:${availabilityPercent}%"></span>
+          </div>
+        </div>`
+      : '<div class="kos-card-availability kos-card-availability-unknown">Informasi ketersediaan belum tersedia</div>';
+
     const discoveryActions = options.enableDiscoveryActions
       ? '<div class="kos-card-tools">' +
         '<button type="button" class="kos-card-action" data-quickview-id="' + this.escapeHTML(kos.id) + '" aria-label="Lihat pratinjau ' + safeName + '">' +
@@ -537,62 +562,49 @@ const KosUtils = {
     return `
       <article class="kos-card${options.sponsored ? ' kos-card-sponsored' : ''}" data-kos-id="${this.escapeHTML(kos.id)}" data-kos-href="detail-kos.html?id=${safeId}">
         <div class="kos-card-media">
-          <img src="${safeFoto}" alt="${safeName}" loading="lazy">
+          <img src="${safeFoto}" alt="${safeName}" loading="lazy" decoding="async">
           <div class="kos-card-badges">
             ${rankBadge}
             ${sponsoredBadge}
-            <span class="badge ${tipeBadge}">${this.escapeHTML(kos.tipe)}</span>
+            <span class="badge ${tipeBadge}">Kos ${this.escapeHTML(kos.tipe)}</span>
             <span class="badge ${statusBadge}">${statusLabel}</span>
           </div>
           <button
             type="button"
             class="kos-card-fav ${isFav ? 'active' : ''}"
             data-fav-id="${this.escapeHTML(kos.id)}"
-            aria-label="Simpan ${safeName} ke favorit"
+            aria-label="${isFav ? 'Hapus' : 'Simpan'} ${safeName} ${isFav ? 'dari' : 'ke'} favorit"
             aria-pressed="${isFav ? 'true' : 'false'}"
-            title="Tambahkan ke Favorit"
+            title="${isFav ? 'Hapus dari Favorit' : 'Tambahkan ke Favorit'}"
           >
             <i data-lucide="heart" width="18" height="18" aria-hidden="true"></i>
           </button>
+          <div class="kos-card-media-caption">
+            <span class="kos-card-media-location"><i data-lucide="map-pin" width="13" height="13" aria-hidden="true"></i>${safeLokasi}, Gunungpati</span>
+            <span class="kos-card-media-distance"><i data-lucide="navigation" width="12" height="12" aria-hidden="true"></i>${safeJarak}</span>
+          </div>
         </div>
 
         <div class="kos-card-body">
           <div class="kos-card-meta-top">
-            <span class="kos-card-location">
-              <i data-lucide="map-pin" width="14" height="14" aria-hidden="true"></i>
-              ${safeLokasi}, Gunungpati
-            </span>
-            <span class="kos-card-rating">
-              <i data-lucide="star" width="14" height="14" aria-hidden="true"></i>
-              ${Number(kos.rating).toFixed(1)} (${Number(kos.jumlahUlasan) || 0})
-            </span>
+            ${ratingHtml}
+            <span class="kos-card-type-note">${this.escapeHTML(kos.tipe || 'Kos')}</span>
           </div>
-
           <h3 class="kos-card-title">${safeName}</h3>
-
-          <div class="kos-card-distance">
-            <i data-lucide="navigation" width="14" height="14" aria-hidden="true"></i>
-            ${safeJarak}
-          </div>
-
-          <div class="kos-card-facilities">
-            ${facilitiesHtml}
-          </div>
-
+          ${safeDeskripsi ? `<p class="kos-card-description">${safeDeskripsi}</p>` : ''}
+          <div class="kos-card-facilities">${facilitiesHtml || '<span class="facility-chip">Fasilitas belum dicantumkan</span>'}</div>
+          ${availabilityHtml}
           ${discoveryActions}
-
           <div class="kos-card-footer">
-            <div class="kos-card-price">
-              ${this.formatRupiah(kos.harga)}<span>/bulan</span>
-            </div>
-            <a href="detail-kos.html?id=${safeId}" class="btn btn-primary btn-sm">
-              Lihat Detail
+            <div class="kos-card-price">${this.formatRupiah(kos.harga)}<span>/bulan</span></div>
+            <a href="detail-kos.html?id=${safeId}" class="btn btn-primary btn-sm" aria-label="Lihat detail ${safeName}">
+              Lihat Detail <i data-lucide="arrow-up-right" width="14" height="14" aria-hidden="true"></i>
             </a>
           </div>
         </div>
       </article>
     `;
-  },
+  },,
 
   /**
    * Mendelegasikan klik tombol favorit dan klik kartu untuk membuka detail.
