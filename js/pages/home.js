@@ -101,24 +101,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectedArea = KATEGORI_WILAYAH.find((area) => area.id === currentId) || KATEGORI_WILAYAH[0];
     if (!selectedArea) return;
 
-    wilayahGrid.innerHTML = KATEGORI_WILAYAH.map((area, index) => {
-      const isSelected = area.id === selectedArea.id;
-      return `
-        <button
-          type="button"
-          class="hero-area-tab${isSelected ? ' is-active' : ''}"
-          id="heroAreaTab-${KosUtils.escapeHTML(area.id)}"
-          role="tab"
-          aria-selected="${isSelected ? 'true' : 'false'}"
-          aria-controls="heroAreaDetail"
-          tabindex="${isSelected ? '0' : '-1'}"
-          data-area-id="${KosUtils.escapeHTML(area.id)}"
-        >
-          ${KosUtils.escapeHTML(area.nama)}
-          <span>${String(index + 1).padStart(2, '0')}</span>
-        </button>
-      `;
-    }).join('');
+    if (wilayahGrid.dataset.ready !== 'true') {
+      wilayahGrid.innerHTML = KATEGORI_WILAYAH.map((area, index) => {
+        const isSelected = area.id === selectedArea.id;
+        return `
+          <button
+            type="button"
+            class="hero-area-tab${isSelected ? ' is-active' : ''}"
+            id="heroAreaTab-${KosUtils.escapeHTML(area.id)}"
+            role="tab"
+            aria-selected="${isSelected ? 'true' : 'false'}"
+            aria-controls="heroAreaDetail"
+            tabindex="${isSelected ? '0' : '-1'}"
+            data-area-id="${KosUtils.escapeHTML(area.id)}"
+          >
+            ${KosUtils.escapeHTML(area.nama)}
+            <span>${String(index + 1).padStart(2, '0')}</span>
+          </button>
+        `;
+      }).join('');
+      wilayahGrid.dataset.ready = 'true';
+    }
+
+    wilayahGrid.querySelectorAll('[role="tab"]').forEach((tab) => {
+      const isSelected = tab.dataset.areaId === selectedArea.id;
+      tab.classList.toggle('is-active', isSelected);
+      tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      tab.tabIndex = isSelected ? 0 : -1;
+    });
 
     const count = allKos.filter((kos) => kos.lokasi === selectedArea.nama).length;
     const countEl = document.getElementById('heroAreaKosCount');
