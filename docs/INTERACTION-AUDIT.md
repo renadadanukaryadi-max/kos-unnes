@@ -60,6 +60,14 @@ The active system uses deep teal (#062738), mineral teal (#00484F), controlled l
 - Availability and chat synchronization are local to supported browser storage and tabs, not cloud or other devices.
 - Authentication and role checks remain client-side prototype behavior and are not production security.
 
+
+## Stage 3 — interaction feedback and state clarity
+- Favorite changes now update every visible card button for the same kos, including `aria-pressed`, the descriptive `aria-label`, and the tooltip; the clicked heart receives a short pulse.
+- Compare controls expose descriptive accessible labels and selected state consistently. Successful compare toggles receive a restrained press pulse; failed max-selection attempts do not animate as if they succeeded.
+- Search result counts are announced politely to assistive technology and receive a brief count-change cue only when the count actually changes. The no-results state has a short entrance transition.
+- Quick-view and comparison dialogs prevent background page scrolling while open; their existing Escape handling, focus trap, and focus restoration remain in place.
+- Dialog surfaces, chips, and controls use short opacity/transform feedback with reduced-motion overrides. No booking, payment, availability, storage-key, or route behavior was changed.
+
 ## Verification status
 - JavaScript syntax checks for 12 affected modules: passed.
 - Static DOM-ID checks for search, student chat, admin chat, and admin dashboard: passed. Booking confirmation IDs are generated dynamically when the review step is rendered.
