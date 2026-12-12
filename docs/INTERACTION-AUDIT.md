@@ -5,7 +5,7 @@
 - \`editorial-service-booking\`: property imagery and information hierarchy lead the detail experience; booking is treated as a clear service flow with persistent context and operational states.
 - \`no-ai-design-slop\`: no decorative metrics, fabricated reviews, fake payment state, generic glass effects, or actions that only appear clickable.
 
-The Zesty Resurgence palette from the supplied reference image is the visual foundation: lilac pink (#FFDEFD), lime (#DDFF00), vivid pink (#FF4C79), violet (#4712C4), deep teal (#00484F), and dark teal (#062738). The six reference gradients are exposed as shared CSS tokens and used selectively for navigation, hero, calls to action, status accents, charts, and supporting highlights. Light content surfaces are retained for readable forms, tables, property data, and chat.
+The source reference is interpreted rather than copied literally. The active KosUNNES system uses deep teal (#062738), mineral teal (#00484F), electric lime (#DDFF00), and sage/off-white neutrals. Pink and violet have been removed from active UI styling because they competed with the core brand. Reusable gradients stay within the teal, green, lime, and sage family. Primary buttons use a restrained deep-teal gradient; lime is reserved for selected states and concise emphasis.
 
 ## Existing behavior preserved
 - HTML5, CSS3, Vanilla JavaScript ES6+.
@@ -18,7 +18,7 @@ The Zesty Resurgence palette from the supplied reference image is the visual fou
 ## Interaction implementation
 | Area | Implemented behavior |
 |---|---|
-| Home | Dataset-backed autocomplete, clear action, keyboard suggestions, Top 3 scroll-snap carousel, real kos count, scroll progress and back-to-top |
+| Home | Editorial asymmetric discovery hero, area navigator with live catalog counts and real area distance data, dataset-backed autocomplete, clear action, keyboard suggestions, Top 3 scroll-snap carousel, real kos count, scroll progress and back-to-top |
 | Search | URL-backed real-time filters, min/max price range, dynamic location chips, removable filter chips, grid/list, empty state, quick preview, comparison capped at three, mobile filter sheet with apply/close and focus handling |
 | Property cards | Favorite, detail navigation, tactile feedback, quick view and compare actions on Top 3, search, favorite and related-property cards; actions sit in the information area rather than over the property photo |
 | Detail | Gallery thumbnails, lightbox keyboard/swipe, touch swipe on the gallery, facility tabs with keyboard navigation, native rules accordion, related kos from the existing data set, sticky/mobile booking CTA |
@@ -30,6 +30,8 @@ The Zesty Resurgence palette from the supplied reference image is the visual fou
 
 ## Motion and accessibility
 - Shared motion uses the existing design-token system and transform/opacity where appropriate.
+- The new area navigator responds to pointer, keyboard focus, and touch; hover changes are limited to surface feedback and a small arrow movement.
+- The homepage hero uses a short staged entrance; it does not rely on perpetual animation, parallax, autoplay, or hidden-at-rest content.
 - Reduced motion is respected.
 - Scroll reveal is progressive enhancement: content is visible by default and is hidden for reveal only after IntersectionObserver successfully initializes.
 - Native disclosure/slider/checkbox controls are retained where they offer better keyboard and assistive-technology behavior.
@@ -44,8 +46,10 @@ The Zesty Resurgence palette from the supplied reference image is the visual fou
 - Authentication and role checks remain client-side prototype behavior and are not production security.
 
 ## Verification status
-- JavaScript syntax checks for 10 affected modules: passed.
+- JavaScript syntax checks for 12 affected modules: passed.
 - Static DOM-ID checks for search, student chat, admin chat, and admin dashboard: passed. Booking confirmation IDs are generated dynamically when the review step is rendered.
 - Shared interaction stylesheet/module references are present on all 18 HTML pages.
+- CSS brace-balance checks passed for the global token sheet, shared interaction layer, components, pages, navbar and admin styles.
+- Legacy pink/violet and lilac combinations were removed from the active shared theme and relevant component declarations.
 - Source checks confirm the fresh-stock/price booking guard, real unread-counter names, and chart aggregation from valid booking timestamps.
 - Browser interaction testing at desktop/tablet/mobile widths, console checks, and full student/admin/owner regression testing have not been performed in this environment. Do not treat the work as production-ready until those tests are completed.
