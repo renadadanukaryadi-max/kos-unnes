@@ -68,6 +68,14 @@ The active system uses deep teal (#062738), mineral teal (#00484F), controlled l
 - Quick-view and comparison dialogs prevent background page scrolling while open; their existing Escape handling, focus trap, and focus restoration remain in place.
 - Dialog surfaces, chips, and controls use short opacity/transform feedback with reduced-motion overrides. No booking, payment, availability, storage-key, or route behavior was changed.
 
+
+## Stage 4 — mobile and responsive refinement
+- Mobile navigation now synchronizes its expanded state, accessible label, menu/close icon, and page overlay. It closes on Escape, outside click, route navigation, and when returning to desktop width.
+- Breakpoint refinements cover the home discovery hero, quick filters, result toolbar, filter bottom sheet, list-mode cards, detail booking sidebar, sticky booking CTA, booking summary/form, history cards, compare/quick-view sheets, and admin table overflow.
+- Safe-area insets are applied to the bottom filter action area and sticky booking bar; long touch-scroll regions use contained momentum scrolling.
+- Small viewports down to 360px receive narrower card actions, area selector and sticky CTA sizing. Hover-only lift/zoom behavior is disabled on coarse pointers to avoid sticky hover states.
+- No route, storage, booking, authentication, room-availability or WhatsApp business logic was changed.
+
 ## Verification status
 - JavaScript syntax checks for 12 affected modules: passed.
 - Static DOM-ID checks for search, student chat, admin chat, and admin dashboard: passed. Booking confirmation IDs are generated dynamically when the review step is rendered.
