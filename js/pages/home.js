@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const waLink = KosUtils.buildWaLink(adminWa, waMsg);
 
     const cardsHtml = activeAds.map((ad) =>
-      KosUtils.renderKosCard(ad.kos, { rank: ad.slot, sponsored: true })
+      KosUtils.renderKosCard(ad.kos, { rank: ad.slot, sponsored: true, enableDiscoveryActions: true })
     );
 
     const emptyCount = Math.max(0, maxSlots - activeAds.length);
