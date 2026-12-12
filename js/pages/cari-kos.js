@@ -188,14 +188,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateCompareBar() {
     const count = selectedForCompare.size;
+    const kosById = new Map(AppStorage.getKosList().map((kos) => [String(kos.id), kos]));
     compareBar.hidden = count === 0;
     compareCount.textContent = String(count);
     openCompareBtn.disabled = count < 2;
 
     grid.querySelectorAll('[data-compare-id]').forEach((button) => {
       const selected = selectedForCompare.has(button.dataset.compareId);
+      const kos = kosById.get(button.dataset.compareId);
       button.classList.toggle('active', selected);
       button.setAttribute('aria-pressed', String(selected));
+      if (kos) {
+        const name = kos.nama || 'kos ini';
+        button.setAttribute('aria-label', (selected ? 'Hapus ' : 'Tambahkan ') + name + (selected ? ' dari' : ' ke') + ' perbandingan');
+        button.title = selected ? 'Hapus dari perbandingan' : 'Tambahkan ke perbandingan';
+      }
       const label = button.querySelector('span');
       if (label) label.textContent = selected ? 'Dipilih' : 'Bandingkan';
     });
@@ -215,13 +222,24 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLocations(allKos, c.lokasi);
 
     const filtered = FilterModule.apply(allKos, c);
+    const nextCountSignature = filtered.length + ':' + allKos.length;
+    countEl.setAttribute('aria-live', 'polite');
+    countEl.setAttribute('aria-atomic', 'true');
+    mobileFilterResultCount.setAttribute('aria-live', 'polite');
     countEl.innerHTML = 'Menampilkan <strong>' + filtered.length + '</strong> dari <strong>' + allKos.length + '</strong> kos';
+    if (countEl.dataset.countSignature !== nextCountSignature) {
+      countEl.dataset.countSignature = nextCountSignature;
+      countEl.classList.remove('is-count-changing');
+      void countEl.offsetWidth;
+      countEl.classList.add('is-count-changing');
+      countEl.addEventListener('animationend', () => countEl.classList.remove('is-count-changing'), { once: true });
+    }
     mobileFilterResultCount.textContent = filtered.length + ' kos ditemukan';
     grid.classList.toggle('is-list-view', currentView === 'list');
 
     if (!filtered.length) {
       grid.innerHTML =
-        '<div class="empty-state" style="grid-column:1 / -1;">' +
+        '<div class="empty-state search-empty-enter" style="grid-column:1 / -1;">' +
           '<div class="empty-state-icon"><i data-lucide="search-x" width="26" height="26" aria-hidden="true"></i></div>' +
           '<h3>Kos tidak ditemukan</h3>' +
           '<p>Tidak ada kos yang sesuai. Hapus satu atau beberapa filter, atau reset pencarian.</p>' +
@@ -311,6 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '</tbody></table></div></section>';
 
     document.body.appendChild(overlay);
+    document.body.classList.add('kos-dialog-open');
     requestAnimationFrame(() => overlay.classList.add('open'));
 
     const close = () => {
@@ -318,6 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
       overlay.classList.remove('open');
       window.setTimeout(() => {
         overlay.remove();
+        document.body.classList.remove('kos-dialog-open');
         if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
       }, KosUtils.prefersReducedMotion() ? 0 : 180);
     };
@@ -441,6 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       updateCompareBar();
+      KosUtils.pulseControl(compareButton, 'is-compare-pop');
     }
   });
 
