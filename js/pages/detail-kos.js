@@ -61,6 +61,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const initialReviews = DetailModule.getReviews(kos.id);
+  const recommendedKos = AppStorage.getKosList()
+    .filter((item) => item.id !== kos.id)
+    .sort((a, b) =>
+      Number(b.lokasi === kos.lokasi) - Number(a.lokasi === kos.lokasi) ||
+      Number(b.tipe === kos.tipe) - Number(a.tipe === kos.tipe) ||
+      (Number(a.harga) || 0) - (Number(b.harga) || 0)
+    )
+    .slice(0, 3);
 
   container.innerHTML = `
     <div class="detail-layout">
@@ -323,6 +331,16 @@ document.addEventListener('DOMContentLoaded', () => {
       </aside>
     </div>
 
+    ${recommendedKos.length ? `
+      <section class="detail-recommendations">
+        <div class="section-header">
+          <div><h2 class="section-title">Kos Lain yang Mungkin Cocok</h2><p class="section-subtitle">Pilihan dari data kos yang tersedia di sekitar UNNES.</p></div>
+          <a href="cari-kos.html" class="btn btn-outline-primary btn-sm">Lihat semua kos</a>
+        </div>
+        <div id="detailRecommendationsGrid" class="kos-grid">${recommendedKos.map((item) => KosUtils.renderKosCard(item)).join('')}</div>
+      </section>
+    ` : ''}
+
     <!-- Sticky Mobile CTA Bar -->
     <div class="mobile-sticky-booking">
       <div>
@@ -344,29 +362,57 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
   `;
 
-  // Interaksi Galeri Thumbnail + Pratinjau Lightbox
+  // Interaksi galeri: thumbnail, keyboard native, lightbox, dan swipe di layar sentuh.
   const mainImg = document.getElementById('mainGalleryImg');
   const zoomBtn = document.getElementById('detailGalleryZoomBtn');
+  const galleryMain = document.querySelector('.detail-gallery-main');
+  const thumbButtons = Array.from(document.querySelectorAll('.detail-thumb'));
   let activeGalleryIndex = 0;
+  let galleryDidSwipe = false;
 
-  document.querySelectorAll('.detail-thumb').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextSrc = btn.getAttribute('data-thumb-src');
-      activeGalleryIndex = Number(btn.getAttribute('data-thumb-index')) || 0;
-      if (mainImg && nextSrc) {
-        mainImg.style.opacity = '0.65';
-        mainImg.src = nextSrc;
-        requestAnimationFrame(() => {
-          mainImg.style.opacity = '1';
-        });
-      }
-      document.querySelectorAll('.detail-thumb').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+  function showGalleryImage(index) {
+    if (!gallery.length || !mainImg) return;
+    activeGalleryIndex = (index + gallery.length) % gallery.length;
+    mainImg.style.opacity = '0.65';
+    mainImg.src = gallery[activeGalleryIndex];
+    requestAnimationFrame(() => { mainImg.style.opacity = '1'; });
+    thumbButtons.forEach((button, idx) => {
+      const active = idx === activeGalleryIndex;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-current', active ? 'true' : 'false');
     });
+  }
+
+  thumbButtons.forEach((button) => {
+    button.addEventListener('click', () => showGalleryImage(Number(button.dataset.thumbIndex) || 0));
   });
 
+  if (galleryMain && gallery.length > 1) {
+    let startX = 0;
+    let startY = 0;
+    galleryMain.addEventListener('touchstart', (event) => {
+      const touch = event.changedTouches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+      galleryDidSwipe = false;
+    }, { passive: true });
+    galleryMain.addEventListener('touchend', (event) => {
+      const touch = event.changedTouches[0];
+      const deltaX = touch.clientX - startX;
+      const deltaY = touch.clientY - startY;
+      if (Math.abs(deltaX) > 42 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+        galleryDidSwipe = true;
+        showGalleryImage(activeGalleryIndex + (deltaX < 0 ? 1 : -1));
+        window.setTimeout(() => { galleryDidSwipe = false; }, 350);
+      }
+    }, { passive: true });
+  }
+
   if (mainImg) {
-    mainImg.addEventListener('click', () => KosUtils.openLightbox(gallery, activeGalleryIndex, kos.nama));
+    mainImg.addEventListener('click', () => {
+      if (galleryDidSwipe) return;
+      KosUtils.openLightbox(gallery, activeGalleryIndex, kos.nama);
+    });
   }
   if (zoomBtn) {
     zoomBtn.addEventListener('click', () => KosUtils.openLightbox(gallery, activeGalleryIndex, kos.nama));
@@ -455,6 +501,9 @@ document.addEventListener('DOMContentLoaded', () => {
       KosUtils.showToast('Ulasan Anda berhasil ditambahkan.');
     });
   }
+
+  const recommendationGrid = document.getElementById('detailRecommendationsGrid');
+  if (recommendationGrid) KosUtils.bindFavoriteButtons(recommendationGrid);
 
   KosUtils.refreshIcons();
 });

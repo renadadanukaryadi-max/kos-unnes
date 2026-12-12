@@ -154,3 +154,9 @@
 @media(prefers-reduced-motion:reduce){
  .compare-selection-bar,.kos-quickview-backdrop,.kos-compare-backdrop,.kos-quickview-dialog,.kos-compare-dialog{animation:none!important;transition:none!important;transform:none!important;}
 }
+/* Facility filters retain native checkbox semantics but read as selectable chips. */
+#filterFasilitasList{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;}
+#filterFasilitasList .checkbox-item{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 10px;border:1px solid var(--border-color);border-radius:var(--radius-full);background:var(--bg-surface);font-size:.78rem;transition:border-color var(--motion-feedback),background var(--motion-feedback),color var(--motion-feedback);}
+#filterFasilitasList .checkbox-item:has(input:checked){border-color:var(--blue);background:var(--primary-tint);color:var(--deep-blue);}
+#filterFasilitasList .checkbox-item input{width:14px;height:14px;}
+@media(prefers-reduced-motion:reduce){#filterFasilitasList .checkbox-item{transition:none!important;}}

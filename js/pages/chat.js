@@ -158,8 +158,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const statusHtml =
           m.senderRole === 'student' && isLastMsg
             ? latestThread.unreadAdmin === 0
-              ? '<span class="chat-status-read">&middot; Dibaca</span>'
-              : '<span>&middot; Terkirim</span>'
+              ? '<span class="chat-status-read">&middot; Dibuka Admin</span>'
+              : '<span>&middot; Tersimpan di perangkat ini</span>'
             : '';
 
         return `

@@ -173,9 +173,22 @@ document.addEventListener('DOMContentLoaded', () => {
     overlay.addEventListener('click',(event)=>{if(event.target===overlay)close();});
   }
 
-  mobileFilterToggle.addEventListener('click',()=>{
-    const open=filterPanel.classList.toggle('mobile-open');
+  const closeMobileFilter=document.getElementById('closeMobileFilter');
+  function setMobileFilterOpen(open){
+    filterPanel.classList.toggle('mobile-open',open);
+    document.body.classList.toggle('filter-sheet-open',open);
     mobileFilterToggle.setAttribute('aria-expanded',String(open));
+    if(!open)mobileFilterToggle.focus();
+  }
+  mobileFilterToggle.addEventListener('click',()=>setMobileFilterOpen(!filterPanel.classList.contains('mobile-open')));
+  closeMobileFilter.addEventListener('click',()=>setMobileFilterOpen(false));
+  document.addEventListener('pointerdown',(event)=>{
+    if(document.body.classList.contains('filter-sheet-open')&&!filterPanel.contains(event.target)&&!mobileFilterToggle.contains(event.target)){
+      setMobileFilterOpen(false);
+    }
+  });
+  document.addEventListener('keydown',(event)=>{
+    if(event.key==='Escape'&&document.body.classList.contains('filter-sheet-open'))setMobileFilterOpen(false);
   });
   [keywordInput,lokasiSelect,tipeSelect,minHargaInput,maxHargaInput,jarakSelect,tersediaCheckbox,sortSelect,...fasilitasCheckboxes]
     .forEach((el)=>{

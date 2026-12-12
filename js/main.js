@@ -396,6 +396,24 @@ const KosUtils = {
       captionEl.textContent = `${title} · Foto ${current + 1} dari ${images.length}`;
     };
 
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const stage = backdrop.querySelector('.lightbox-stage');
+    stage.addEventListener('touchstart', (event) => {
+      const touch = event.changedTouches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+    }, { passive: true });
+    stage.addEventListener('touchend', (event) => {
+      if (images.length < 2) return;
+      const touch = event.changedTouches[0];
+      const deltaX = touch.clientX - touchStartX;
+      const deltaY = touch.clientY - touchStartY;
+      if (Math.abs(deltaX) > 42 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+        updateSlide(current + (deltaX < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+
     const close = () => {
       document.removeEventListener('keydown', onKey);
       backdrop.classList.remove('open');
@@ -466,6 +484,13 @@ const KosUtils = {
     const sponsoredBadge = options.sponsored
       ? `<span class="badge badge-sponsored" title="Slot promosi berbayar">Iklan</span>`
       : '';
+    const discoveryActions = options.enableDiscoveryActions
+      ? '<div class="kos-card-actions">' +
+        '<button type="button" class="kos-card-action" data-quickview-id="' + this.escapeHTML(kos.id) + '" aria-label="Lihat pratinjau ' + safeName + '">' +
+          '<i data-lucide="eye" width="15" height="15" aria-hidden="true"></i><span>Pratinjau</span></button>' +
+        '<button type="button" class="kos-card-action kos-card-compare" data-compare-id="' + this.escapeHTML(kos.id) + '" aria-pressed="false">' +
+          '<i data-lucide="scale" width="15" height="15" aria-hidden="true"></i><span>Bandingkan</span></button></div>'
+      : '';
 
     return `
       <article class="kos-card${options.sponsored ? ' kos-card-sponsored' : ''}" data-kos-id="${this.escapeHTML(kos.id)}" data-kos-href="detail-kos.html?id=${safeId}">
@@ -487,14 +512,7 @@ const KosUtils = {
           >
             <i data-lucide="heart" width="18" height="18" aria-hidden="true"></i>
           </button>
-          <div class="kos-card-actions">
-            <button type="button" class="kos-card-action" data-quickview-id="${this.escapeHTML(kos.id)}" aria-label="Lihat pratinjau ${safeName}">
-              <i data-lucide="eye" width="15" height="15" aria-hidden="true"></i><span>Pratinjau</span>
-            </button>
-            <button type="button" class="kos-card-action kos-card-compare" data-compare-id="${this.escapeHTML(kos.id)}" aria-pressed="false">
-              <i data-lucide="scale" width="15" height="15" aria-hidden="true"></i><span>Bandingkan</span>
-            </button>
-          </div>
+          ${discoveryActions}
         </div>
 
         <div class="kos-card-body">
