@@ -4,85 +4,84 @@
    ========================================================================== */
 
 :root {
-  /* Zesty Resurgence palette from the supplied reference image */
-  --palette-lilac: #FFDEFD;
-  --palette-lime: #DDFF00;
-  --palette-pink: #FF4C79;
-  --palette-violet: #4712C4;
-  --palette-teal: #00484F;
+  /* KosUNNES brand: deep teal, mineral green and a precise lime accent */
   --palette-deep: #062738;
+  --palette-teal: #00484F;
+  --palette-teal-bright: #00636A;
+  --palette-lime: #DDFF00;
+  --palette-sage: #E7EEE5;
+  --palette-paper: #F7F8F4;
+  --palette-white: #FFFFFF;
 
-  /* Six reference gradients, kept as reusable design tokens */
-  --gradient-1: linear-gradient(180deg, #FFDEFD 0%, #DDFF00 100%);
-  --gradient-2: linear-gradient(180deg, #FFDEFD 0%, #DDFF00 50%, #00484F 100%);
-  --gradient-3: linear-gradient(180deg, #FFDEFD 0%, #FF4C79 50%, #DDFF00 100%);
-  --gradient-4: linear-gradient(180deg, #FFDEFD 0%, #4712C4 50%, #062738 100%);
-  --gradient-5: linear-gradient(180deg, #DDFF00 0%, #00484F 52%, #062738 100%);
-  --gradient-6: linear-gradient(180deg, #00484F 0%, #062738 100%);
+  /* Cohesive gradients: no pink or violet in the product UI */
+  --gradient-1: linear-gradient(135deg, #F7F8F4 0%, #E7EEE5 100%);
+  --gradient-2: linear-gradient(135deg, #DDFF00 0%, #B6CF28 100%);
+  --gradient-3: linear-gradient(135deg, #00636A 0%, #00484F 100%);
+  --gradient-4: linear-gradient(135deg, #00636A 0%, #00484F 56%, #062738 100%);
+  --gradient-5: linear-gradient(180deg, #F1F5ED 0%, #DDE8DC 100%);
+  --gradient-6: linear-gradient(135deg, #00484F 0%, #062738 100%);
 
-  /* Backward-compatible aliases used by the existing components */
-  --neutral-light: #F2EDF3;
+  /* Backward-compatible names used across the existing codebase */
+  --neutral-light: #EEF1EA;
   --yellow: var(--palette-lime);
-  --gold: var(--palette-pink);
+  --gold: #A6BF39;
   --blue: var(--palette-teal);
-  --deep-blue: var(--palette-teal);
+  --deep-blue: var(--palette-deep);
   --navy: var(--palette-deep);
 
   --grad-soft-gold: var(--gradient-1);
-  --grad-gold: var(--gradient-3);
-  --grad-yellow-blue: var(--gradient-4);
-  --grad-tri: var(--gradient-5);
+  --grad-gold: var(--gradient-2);
+  --grad-yellow-blue: var(--gradient-3);
+  --grad-tri: var(--gradient-4);
   --grad-navy: var(--gradient-6);
 
   /* Semantic aliases */
   --primary-dark: var(--palette-deep);
   --primary: var(--palette-teal);
   --primary-hover: #00383D;
-  --primary-light: var(--palette-lilac);
-  --primary-soft: #E6F0ED;
-  --primary-tint: #F7F0F7;
+  --primary-light: #E3ECE5;
+  --primary-soft: #E7EEE8;
+  --primary-tint: #F1F5F0;
 
   --accent: var(--palette-lime);
-  --accent-hover: #C6E600;
-  --accent-soft: #F2F8D9;
-  --accent-orange: #A6BF00;
-  --accent-pink: var(--palette-pink);
-  --accent-violet: var(--palette-violet);
+  --accent-hover: #C3DB00;
+  --accent-soft: #EFF5D8;
+  --accent-orange: #899F24;
 
-  --bg-body: #FCF9FC;
-  --bg-surface: #FFFFFF;
-  --bg-muted: #F3EEF4;
+  --bg-body: var(--palette-paper);
+  --bg-surface: var(--palette-white);
+  --bg-muted: #EDF1EA;
 
   --text-main: var(--palette-deep);
-  --text-secondary: #365254;
-  --text-muted: #687C7D;
+  --text-secondary: #405A5A;
+  --text-muted: #71817C;
 
-  --border-color: rgba(0, 72, 79, 0.13);
-  --border-strong: rgba(0, 72, 79, 0.27);
+  --border-color: rgba(0, 72, 79, 0.14);
+  --border-strong: rgba(0, 72, 79, 0.28);
 
-  --danger: #C52F55;
-  --danger-soft: #FFE4EA;
-  --info: var(--palette-violet);
-  --info-soft: #F0E9FD;
-  --success: #00645B;
-  --success-soft: #DDF1EC;
+  --danger: #B34045;
+  --danger-soft: #F9E9E7;
+  --info: var(--palette-teal);
+  --info-soft: #E4EFED;
+  --success: #1C7156;
+  --success-soft: #E1F0E7;
 
   /* Typography */
-  --font-heading: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 
-  /* Radius & Elevation */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
+  /* Shape language: architectural, restrained and consistent */
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 3px rgba(6, 39, 56, 0.06), 0 1px 2px rgba(6, 39, 56, 0.04);
-  --shadow-md: 0 6px 18px rgba(6, 39, 56, 0.09), 0 2px 6px rgba(6, 39, 56, 0.05);
-  --shadow-lg: 0 16px 36px rgba(6, 39, 56, 0.14), 0 4px 12px rgba(6, 39, 56, 0.06);
+  --shadow-sm: 0 1px 3px rgba(6, 39, 56, 0.05);
+  --shadow-md: 0 8px 22px rgba(6, 39, 56, 0.08);
+  --shadow-lg: 0 18px 42px rgba(6, 39, 56, 0.12);
 
-  /* Motion tokens: unchanged */
+  /* Motion tokens */
   --dur-micro: 160ms;
   --dur-ui: 220ms;
   --dur-small: 280ms;
