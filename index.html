@@ -20,28 +20,35 @@
   <div id="app-navbar"></div>
 
   <main>
-    <!-- Editorial discovery hero -->
-    <section class="hero">
+    <!-- Modern discovery hero -->
+    <section class="hero hero-discovery">
       <div class="container hero-container">
         <div class="hero-layout">
           <div class="hero-copy">
-            <p class="hero-kicker"><span class="hero-kicker-mark"></span> GUNUNGPATI, SEMARANG <span class="hero-kicker-separator">/</span> KAWASAN UNNES</p>
-            <h1 class="hero-title">Temukan ruang tinggal yang <em>dekat dengan hidupmu.</em></h1>
+            <p class="hero-kicker"><span class="hero-kicker-mark"></span> KOS DI SEKITAR UNNES <span class="hero-kicker-separator">/</span> GUNUNGPATI</p>
+            <h1 class="hero-title">Cari kos dekat UNNES.<br><span>Nggak perlu nebak.</span></h1>
             <p class="hero-subtitle">
-              Bandingkan lokasi, harga, fasilitas, dan ketersediaan kamar kos di sekitar kampus. Pilih berdasarkan kebutuhan harianmu, bukan sekadar foto.
+              Bandingkan harga, jarak, fasilitas, dan ketersediaan kamar dari satu tempat. Temukan hunian yang cocok dengan rutinitas dan anggaranmu.
             </p>
-            <p class="hero-kos-counter" id="homeKosCounter" aria-live="polite">Memuat katalog kos...</p>
+            <div class="hero-proofline">
+              <span class="hero-proof-dot"></span>
+              <span id="homeKosCounter" aria-live="polite">Memuat katalog kos...</span>
+              <span class="hero-proof-divider"></span>
+              <span>Fokus kawasan Gunungpati</span>
+            </div>
           </div>
 
           <aside class="hero-area-panel" aria-labelledby="heroAreaTitle">
             <div class="hero-area-panel-heading">
-              <span class="hero-area-panel-kicker">PANDUAN KAWASAN <span>01—06</span></span>
-              <h2 id="heroAreaTitle">Mulai dari lingkungan.</h2>
-              <p>Kenali jarak ke kampus sebelum memilih tempat tinggal.</p>
+              <div>
+                <span class="hero-area-panel-kicker">JELAJAHI KAWASAN</span>
+                <h2 id="heroAreaTitle">Mulai dari lokasi.</h2>
+              </div>
+              <span class="hero-area-panel-index">01—06</span>
             </div>
             <div id="wilayahGrid" class="hero-area-list" aria-label="Pilih kawasan di sekitar UNNES"></div>
             <a href="cari-kos.html" class="hero-area-all">
-              Jelajahi semua kos
+              Lihat semua pilihan kos
               <i data-lucide="arrow-up-right" width="16" height="16" aria-hidden="true"></i>
             </a>
           </aside>
@@ -49,10 +56,10 @@
 
         <div class="hero-search-card">
           <div class="hero-search-heading">
-            <span class="hero-search-number">02</span>
+            <span class="hero-search-number">01</span>
             <div>
-              <strong>Temukan yang sesuai kebutuhanmu</strong>
-              <p>Mulai dengan nama kos, kawasan, tipe, atau anggaran.</p>
+              <strong>Temukan kos yang sesuai</strong>
+              <p>Atur pencarian dari kawasan, tipe, dan batas harga.</p>
             </div>
           </div>
           <form id="heroSearchForm" class="hero-search-form">
@@ -62,7 +69,7 @@
                 type="text"
                 id="heroQuery"
                 class="form-control"
-                placeholder="Nama kos atau kawasan..."
+                placeholder="Cari nama kos atau kawasan..."
                 autocomplete="off"
                 aria-label="Cari nama kos atau kawasan"
               >
@@ -80,12 +87,11 @@
               <option value="1000000">Hingga Rp1 juta</option>
             </select>
             <button type="submit" class="btn btn-primary btn-lg">
-              <i data-lucide="arrow-right" width="18" height="18" aria-hidden="true"></i>
-              Cari kos
+              Cari kos <i data-lucide="arrow-right" width="17" height="17" aria-hidden="true"></i>
             </button>
           </form>
           <div class="hero-quick-filters">
-            <span>Langsung jelajahi</span>
+            <span>Pencarian cepat</span>
             <a href="cari-kos.html?lokasi=Sekaran" class="quick-chip">Sekaran</a>
             <a href="cari-kos.html?lokasi=Banaran" class="quick-chip">Banaran</a>
             <a href="cari-kos.html?tipe=Putri" class="quick-chip">Kos putri</a>
