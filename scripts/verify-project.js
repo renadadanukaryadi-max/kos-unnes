@@ -119,9 +119,11 @@ function checkCssBraces(source, file) {
 }
 
 function getAttribute(tag, attribute) {
-  const pattern = new RegExp('(?:^|\\s)' + attribute + '\\s*=\\s*(["\\'])(.*?)\\1', 'i');
-  const match = tag.match(pattern);
-  return match ? match[2] : null;
+  const expected = attribute.toLowerCase();
+  for (const match of tag.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
+    if (match[1].toLowerCase() === expected) return match[2] ?? match[3] ?? match[4] ?? null;
+  }
+  return null;
 }
 
 function checkHtml(source, file) {
