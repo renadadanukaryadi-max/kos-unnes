@@ -596,3 +596,22 @@ h1, h2, h3, h4, h5, h6 {
 .toast-info svg {
   color: #C9B8F7;
 }
+
+
+/* Button gradient refinement: keep primary actions tied to the deep-teal brand. */
+.btn-primary,
+.btn-accent,
+.navbar .btn-primary {
+  color: #FFFFFF;
+  background: var(--gradient-6);
+  border-color: transparent;
+  box-shadow: 0 3px 12px rgba(0, 72, 79, 0.2);
+}
+.btn-primary:hover,
+.btn-accent:hover,
+.navbar .btn-primary:hover {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #006168 0%, #00484F 58%, #062738 100%);
+  filter: none;
+  box-shadow: 0 6px 16px rgba(0, 72, 79, 0.28);
+}
