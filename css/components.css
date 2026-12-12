@@ -124,7 +124,7 @@
 
 .badge-limited {
   background-color: var(--accent-soft);
-  color: #7c5200;
+  color: #526300;
 }
 
 .badge-full {
@@ -797,7 +797,7 @@ textarea.form-control {
 
 .app-modal-icon.warning {
   background-color: var(--accent-soft);
-  color: #7c5200;
+  color: #526300;
 }
 
 .app-modal-title {
