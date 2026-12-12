@@ -92,23 +92,28 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   updateKosCounter();
 
-  // Render Kategori Wilayah
+  // Render area-first navigation from the real catalog and supplied area dataset.
   if (wilayahGrid && typeof KATEGORI_WILAYAH !== 'undefined') {
-    wilayahGrid.innerHTML = KATEGORI_WILAYAH.map(
-      (w) => `
-        <a href="cari-kos.html?lokasi=${encodeURIComponent(w.nama)}" class="wilayah-card">
-          <div class="wilayah-icon">
-            <i data-lucide="${KosUtils.escapeHTML(w.ikon)}" width="22" height="22" aria-hidden="true"></i>
-          </div>
-          <div class="wilayah-info">
-            <h3>${KosUtils.escapeHTML(w.nama)}</h3>
-            <div class="wilayah-distance">${KosUtils.escapeHTML(w.jarakKampus)}</div>
-            <p class="wilayah-desc">${KosUtils.escapeHTML(w.deskripsi)}</p>
-          </div>
-          <i data-lucide="arrow-up-right" width="16" height="16" class="wilayah-arrow" aria-hidden="true"></i>
+    const allKos = AppStorage.getKosList();
+    wilayahGrid.innerHTML = KATEGORI_WILAYAH.map((w, index) => {
+      const countInArea = allKos.filter((k) => k.lokasi === w.nama).length;
+      const number = String(index + 1).padStart(2, '0');
+      return `
+        <a href="cari-kos.html?lokasi=${encodeURIComponent(w.nama)}" class="hero-area-row" aria-label="Cari kos di ${KosUtils.escapeHTML(w.nama)}, ${countInArea} kos tercatat">
+          <span class="hero-area-index">${number}</span>
+          <span class="hero-area-copy">
+            <strong>${KosUtils.escapeHTML(w.nama)}</strong>
+            <small>${KosUtils.escapeHTML(w.jarakKampus)}</small>
+          </span>
+          <span class="hero-area-count">
+            <strong>${countInArea}</strong>
+            <small>kos</small>
+          </span>
+          <i data-lucide="arrow-up-right" width="16" height="16" aria-hidden="true"></i>
         </a>
-      `
-    ).join('');
+      `;
+    }).join('');
+    KosUtils.refreshIcons();
   }
 
   // Render Panduan Wilayah & Estimasi Biaya Sekitar UNNES
