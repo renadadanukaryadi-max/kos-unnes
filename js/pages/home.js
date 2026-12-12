@@ -83,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     topAdsGrid.innerHTML = cardsHtml.join('');
     KosUtils.refreshIcons();
     KosUtils.updateGlobalCompareUI();
+    if (window.KosExperienceMotion) window.KosExperienceMotion.refresh(topAdsGrid);
     requestAnimationFrame(updateCarouselControls);
   }
 
@@ -92,28 +93,86 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   updateKosCounter();
 
-  // Render area-first navigation from the real catalog and supplied area dataset.
-  if (wilayahGrid && typeof KATEGORI_WILAYAH !== 'undefined') {
+  // Interactive area explorer. All figures and descriptions come from the supplied area and kos datasets.
+  function renderAreaSelector(preferredId) {
+    if (!wilayahGrid || typeof KATEGORI_WILAYAH === 'undefined') return;
     const allKos = AppStorage.getKosList();
-    wilayahGrid.innerHTML = KATEGORI_WILAYAH.map((w, index) => {
-      const countInArea = allKos.filter((k) => k.lokasi === w.nama).length;
-      const number = String(index + 1).padStart(2, '0');
+    const currentId = preferredId || wilayahGrid.querySelector('[aria-selected="true"]')?.dataset.areaId || 'sekaran';
+    const selectedArea = KATEGORI_WILAYAH.find((area) => area.id === currentId) || KATEGORI_WILAYAH[0];
+    if (!selectedArea) return;
+
+    wilayahGrid.innerHTML = KATEGORI_WILAYAH.map((area, index) => {
+      const isSelected = area.id === selectedArea.id;
       return `
-        <a href="cari-kos.html?lokasi=${encodeURIComponent(w.nama)}" class="hero-area-row" aria-label="Cari kos di ${KosUtils.escapeHTML(w.nama)}, ${countInArea} kos tercatat">
-          <span class="hero-area-index">${number}</span>
-          <span class="hero-area-copy">
-            <strong>${KosUtils.escapeHTML(w.nama)}</strong>
-            <small>${KosUtils.escapeHTML(w.jarakKampus)}</small>
-          </span>
-          <span class="hero-area-count">
-            <strong>${countInArea}</strong>
-            <small>kos</small>
-          </span>
-          <i data-lucide="arrow-up-right" width="16" height="16" aria-hidden="true"></i>
-        </a>
+        <button
+          type="button"
+          class="hero-area-tab${isSelected ? ' is-active' : ''}"
+          id="heroAreaTab-${KosUtils.escapeHTML(area.id)}"
+          role="tab"
+          aria-selected="${isSelected ? 'true' : 'false'}"
+          aria-controls="heroAreaDetail"
+          tabindex="${isSelected ? '0' : '-1'}"
+          data-area-id="${KosUtils.escapeHTML(area.id)}"
+        >
+          ${KosUtils.escapeHTML(area.nama)}
+          <span>${String(index + 1).padStart(2, '0')}</span>
+        </button>
       `;
     }).join('');
-    KosUtils.refreshIcons();
+
+    const count = allKos.filter((kos) => kos.lokasi === selectedArea.nama).length;
+    const countEl = document.getElementById('heroAreaKosCount');
+    const nameEl = document.getElementById('heroAreaName');
+    const descriptionEl = document.getElementById('heroAreaDescription');
+    const gateEl = document.getElementById('heroAreaGate');
+    const timeEl = document.getElementById('heroAreaTime');
+    const priceEl = document.getElementById('heroAreaPrice');
+    const linkEl = document.getElementById('heroAreaSearchLink');
+    const detailEl = document.getElementById('heroAreaDetail');
+    const activeTab = wilayahGrid.querySelector('[aria-selected="true"]');
+
+    if (detailEl) {
+      detailEl.classList.remove('is-swapping');
+      void detailEl.offsetWidth;
+      detailEl.classList.add('is-swapping');
+      detailEl.setAttribute('aria-labelledby', activeTab ? activeTab.id : 'heroAreaTab-' + selectedArea.id);
+    }
+    if (countEl) countEl.textContent = String(count);
+    if (nameEl) nameEl.textContent = selectedArea.nama;
+    if (descriptionEl) descriptionEl.textContent = selectedArea.deskripsi;
+    if (gateEl) gateEl.textContent = selectedArea.gerbangTerdekat;
+    if (timeEl) timeEl.textContent = selectedArea.estimasiWaktu;
+    if (priceEl) priceEl.textContent = selectedArea.rataHarga;
+    if (linkEl) {
+      linkEl.href = 'cari-kos.html?lokasi=' + encodeURIComponent(selectedArea.nama);
+      linkEl.innerHTML = 'Lihat kos di ' + KosUtils.escapeHTML(selectedArea.nama) +
+        ' <i data-lucide="arrow-up-right" width="17" height="17" aria-hidden="true"></i>';
+      KosUtils.refreshIcons();
+    }
+  }
+
+  if (wilayahGrid && typeof KATEGORI_WILAYAH !== 'undefined') {
+    renderAreaSelector('sekaran');
+    wilayahGrid.addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-area-id]');
+      if (tab) renderAreaSelector(tab.dataset.areaId);
+    });
+    wilayahGrid.addEventListener('keydown', (event) => {
+      const tabs = Array.from(wilayahGrid.querySelectorAll('[role="tab"]'));
+      const currentIndex = tabs.indexOf(event.target.closest('[role="tab"]'));
+      if (currentIndex < 0) return;
+      let nextIndex = currentIndex;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+      else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      const nextTab = tabs[nextIndex];
+      renderAreaSelector(nextTab.dataset.areaId);
+      const selectedTab = wilayahGrid.querySelector('[aria-selected="true"]');
+      if (selectedTab) selectedTab.focus();
+    });
   }
 
   // Render Panduan Wilayah & Estimasi Biaya Sekitar UNNES
@@ -164,7 +223,10 @@ document.addEventListener('DOMContentLoaded', () => {
         key === AppStorage.KEYS.FAVORITES
       ) {
         renderTopAds();
-        if (key === AppStorage.KEYS.KOS) updateKosCounter();
+        if (key === AppStorage.KEYS.KOS) {
+          updateKosCounter();
+          renderAreaSelector();
+        }
       }
     });
   }
