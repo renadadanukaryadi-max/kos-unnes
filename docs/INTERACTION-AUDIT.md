@@ -20,7 +20,7 @@ The KosUNNES navy/blue/yellow/gold identity and the existing Vanilla JavaScript 
 |---|---|
 | Home | Dataset-backed autocomplete, clear action, keyboard suggestions, Top 3 scroll-snap carousel, real kos count, scroll progress and back-to-top |
 | Search | URL-backed real-time filters, min/max price range, dynamic location chips, removable filter chips, grid/list, empty state, quick preview, comparison capped at three, mobile filter sheet with apply/close and focus handling |
-| Property cards | Favorite, detail navigation, tactile feedback; discovery actions are enabled on search cards and placed in the information area rather than over the property photo |
+| Property cards | Favorite, detail navigation, tactile feedback, quick view and compare actions on Top 3, search, favorite and related-property cards; actions sit in the information area rather than over the property photo |
 | Detail | Gallery thumbnails, lightbox keyboard/swipe, touch swipe on the gallery, facility tabs with keyboard navigation, native rules accordion, related kos from the existing data set, sticky/mobile booking CTA |
 | Booking | Existing two-stage data/review flow, inline validation, live estimate, preserved draft on return, fresh stock/price check before creating the booking, existing WhatsApp handoff |
 | Student chat | Message search, Enter-to-send, Shift+Enter newline, character count, auto-scroll, quick prompts, unread state based on the thread counter |
@@ -36,6 +36,7 @@ The KosUNNES navy/blue/yellow/gold identity and the existing Vanilla JavaScript 
 - Dialogs return focus and contain keyboard focus while open.
 
 ## Explicit prototype limitations
+- Compare selections outside the search page exist only in the current page session and are not stored in localStorage.
 - Search history is not stored by the current app, so no fake search history is shown.
 - Chat “delivered” and “read” states are not asserted; only the available local unread counters are used.
 - WhatsApp remains the confirmation handoff; there is no online payment integration.

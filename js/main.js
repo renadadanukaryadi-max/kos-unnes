@@ -782,7 +782,7 @@ const KosUtils = {
 
   bindFavoriteButtons(container) {
     if (!container) return;
-    this.updateGlobalCompareUI();
+    if (container.id !== 'cariKosGrid') this.updateGlobalCompareUI();
     if (container.dataset.kosActionsBound === 'true') return;
     container.dataset.kosActionsBound = 'true';
     container.addEventListener('click', (e) => {
