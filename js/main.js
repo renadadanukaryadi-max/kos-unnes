@@ -150,6 +150,16 @@ const KosUtils = {
     );
   },
 
+  pulseControl(element, className) {
+    if (!element || this.prefersReducedMotion()) return;
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+    element.addEventListener('animationend', () => {
+      element.classList.remove(className);
+    }, { once: true });
+  },
+
   trapFocus(container, event) {
     if (!container || event.key !== 'Tab') return;
     const focusable = Array.from(
@@ -639,6 +649,7 @@ const KosUtils = {
           '<button type="button" class="btn btn-outline js-close-quickview">Tutup</button></div>' +
         '</div></section>';
     document.body.appendChild(overlay);
+    document.body.classList.add('kos-dialog-open');
     this.refreshIcons();
     requestAnimationFrame(() => overlay.classList.add('open'));
     const close = () => {
@@ -646,6 +657,7 @@ const KosUtils = {
       overlay.classList.remove('open');
       window.setTimeout(() => {
         overlay.remove();
+        document.body.classList.remove('kos-dialog-open');
         if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
       }, this.prefersReducedMotion() ? 0 : 180);
     };
@@ -694,13 +706,20 @@ const KosUtils = {
     }
 
     const count = this.globalCompareIds.size;
+    const kosById = new Map(allKos.map((kos) => [String(kos.id), kos]));
     bar.hidden = count === 0;
     bar.querySelector('[data-global-compare-count]').textContent = String(count);
     bar.querySelector('[data-global-compare-open]').disabled = count < 2;
     document.querySelectorAll('[data-compare-id]').forEach((button) => {
       const selected = this.globalCompareIds.has(button.dataset.compareId);
+      const kos = kosById.get(button.dataset.compareId);
       button.classList.toggle('active', selected);
       button.setAttribute('aria-pressed', String(selected));
+      if (kos) {
+        const name = kos.nama || 'kos ini';
+        button.setAttribute('aria-label', (selected ? 'Hapus ' : 'Tambahkan ') + name + (selected ? ' dari' : ' ke') + ' perbandingan');
+        button.title = selected ? 'Hapus dari perbandingan' : 'Tambahkan ke perbandingan';
+      }
       const label = button.querySelector('span');
       if (label && button.closest('#cariKosGrid') === null) {
         label.textContent = selected ? 'Dipilih' : 'Bandingkan';
@@ -725,6 +744,7 @@ const KosUtils = {
       false,
       'info'
     );
+    return true;
   },
 
   openKosComparison(kosIds = []) {
@@ -767,6 +787,7 @@ const KosUtils = {
         '</tbody></table></div></section>';
 
     document.body.appendChild(overlay);
+    document.body.classList.add('kos-dialog-open');
     this.refreshIcons();
     requestAnimationFrame(() => overlay.classList.add('open'));
 
@@ -775,6 +796,7 @@ const KosUtils = {
       overlay.classList.remove('open');
       window.setTimeout(() => {
         overlay.remove();
+        document.body.classList.remove('kos-dialog-open');
         if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
       }, this.prefersReducedMotion() ? 0 : 180);
     };
@@ -802,9 +824,17 @@ const KosUtils = {
       if (favBtn) {
         e.stopPropagation();
         const kosId = favBtn.getAttribute('data-fav-id');
+        const kos = AppStorage.getKosList().find((item) => String(item.id) === String(kosId));
+        const kosName = kos && kos.nama ? kos.nama : 'kos ini';
         const added = FavoriteModule.toggle(kosId);
-        favBtn.classList.toggle('active', added);
-        favBtn.setAttribute('aria-pressed', added ? 'true' : 'false');
+        document.querySelectorAll('[data-fav-id]').forEach((button) => {
+          if (button.dataset.favId !== kosId) return;
+          button.classList.toggle('active', added);
+          button.setAttribute('aria-pressed', added ? 'true' : 'false');
+          button.setAttribute('aria-label', (added ? 'Hapus ' : 'Simpan ') + kosName + (added ? ' dari' : ' ke') + ' favorit');
+          button.title = added ? 'Hapus dari Favorit' : 'Tambahkan ke Favorit';
+        });
+        this.pulseControl(favBtn, 'is-heart-pop');
         this.showToast(
           added ? 'Kos ditambahkan ke daftar Favorit.' : 'Kos dihapus dari Favorit.'
         );
@@ -823,7 +853,9 @@ const KosUtils = {
         const compareButton = e.target.closest('[data-compare-id]');
         if (compareButton) {
           e.stopPropagation();
-          this.toggleGlobalCompare(compareButton.dataset.compareId);
+          if (this.toggleGlobalCompare(compareButton.dataset.compareId)) {
+            this.pulseControl(compareButton, 'is-compare-pop');
+          }
           return;
         }
       }
