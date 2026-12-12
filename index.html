@@ -28,6 +28,7 @@
           <p class="hero-subtitle">
             Bandingkan harga sewa bulanan, jarak menuju gerbang kampus, fasilitas kamar, hingga simulasi pemesanan kos di kawasan Gunungpati, Semarang.
           </p>
+          <p class="hero-kos-counter" id="homeKosCounter" aria-live="polite">Memuat data kos...</p>
 
           <!-- Kolom Pencarian -->
           <div class="hero-search-card">
@@ -88,7 +89,16 @@
           </a>
         </div>
 
-        <div id="topAdsGrid" class="kos-grid reveal-stagger"></div>
+        <div id="topAdsGrid" class="kos-grid top-ads-carousel reveal-stagger" aria-label="Kos pilihan Top 3"></div>
+        <div class="top-ads-carousel-controls" id="topAdsCarouselControls" hidden>
+          <button type="button" id="topAdsPrev" class="top-ads-carousel-btn" aria-label="Kos sebelumnya" disabled>
+            <i data-lucide="chevron-left" width="18" height="18" aria-hidden="true"></i>
+          </button>
+          <span class="top-ads-carousel-hint">Geser untuk melihat pilihan lainnya</span>
+          <button type="button" id="topAdsNext" class="top-ads-carousel-btn" aria-label="Kos berikutnya">
+            <i data-lucide="chevron-right" width="18" height="18" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
     </section>
 

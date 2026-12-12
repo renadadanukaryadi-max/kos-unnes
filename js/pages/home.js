@@ -8,6 +8,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const wilayahGrid = document.getElementById('wilayahGrid');
   const areaGuideBody = document.getElementById('areaGuideTableBody');
   const searchForm = document.getElementById('heroSearchForm');
+  const kosCounter = document.getElementById('homeKosCounter');
+  const carouselPrev = document.getElementById('topAdsPrev');
+  const carouselNext = document.getElementById('topAdsNext');
+  const carouselControls = document.getElementById('topAdsCarouselControls');
+
+  function updateKosCounter() {
+    if (!kosCounter) return;
+    const count = AppStorage.getKosList().length;
+    kosCounter.textContent = count + ' kos terdaftar dalam katalog KosUNNES';
+  }
+
+  function updateCarouselControls() {
+    if (!topAdsGrid || !carouselControls) return;
+    const maxScroll = Math.max(0, topAdsGrid.scrollWidth - topAdsGrid.clientWidth);
+    const hasOverflow = maxScroll > 4;
+    carouselControls.hidden = !hasOverflow;
+    if (carouselPrev) carouselPrev.disabled = !hasOverflow || topAdsGrid.scrollLeft <= 4;
+    if (carouselNext) carouselNext.disabled = !hasOverflow || topAdsGrid.scrollLeft >= maxScroll - 4;
+  }
+
+  function scrollTopAds(direction) {
+    if (!topAdsGrid) return;
+    const card = topAdsGrid.querySelector('.kos-card, .kos-card-promo');
+    if (!card) return;
+    const gap = parseFloat(getComputedStyle(topAdsGrid).columnGap) || 20;
+    topAdsGrid.scrollBy({
+      left: direction * (card.getBoundingClientRect().width + gap),
+      behavior: KosUtils.prefersReducedMotion() ? 'auto' : 'smooth'
+    });
+  }
+
+  if (carouselPrev) carouselPrev.addEventListener('click', () => scrollTopAds(-1));
+  if (carouselNext) carouselNext.addEventListener('click', () => scrollTopAds(1));
+  if (topAdsGrid) {
+    topAdsGrid.addEventListener('scroll', updateCarouselControls, { passive: true });
+    window.addEventListener('resize', updateCarouselControls, { passive: true });
+  }
 
   // Render Top 3 Kos Terbaik (Slot Iklan)
   function renderTopAds() {
@@ -45,12 +82,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     topAdsGrid.innerHTML = cardsHtml.join('');
     KosUtils.refreshIcons();
+    requestAnimationFrame(updateCarouselControls);
   }
 
   if (topAdsGrid) {
     renderTopAds();
     KosUtils.bindFavoriteButtons(topAdsGrid);
   }
+  updateKosCounter();
 
   // Render Kategori Wilayah
   if (wilayahGrid && typeof KATEGORI_WILAYAH !== 'undefined') {
@@ -119,6 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
         key === AppStorage.KEYS.FAVORITES
       ) {
         renderTopAds();
+        if (key === AppStorage.KEYS.KOS) updateKosCounter();
       }
     });
   }
