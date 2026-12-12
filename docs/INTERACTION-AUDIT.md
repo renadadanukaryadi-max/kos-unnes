@@ -16,9 +16,9 @@ The active system uses deep teal (#062738), mineral teal (#00484F), controlled l
 - AppSync/localStorage tab synchronization only. This prototype does not provide cloud or cross-device synchronization.
 
 ## Visual system and experience refresh
-- Homepage discovery hero uses an asymmetric split layout with a high-contrast product headline, real catalogue count, and a location selector populated from the actual area dataset.
+- Homepage discovery hero uses a high-contrast split layout, animated copy sequence, and an interactive six-area selector. Selecting an area updates its live catalogue count, nearest campus gate, estimated travel time, rent range, and search CTA from the existing datasets.
 - Search remains connected to the existing query/URL flow; hero controls retain their IDs and event handlers.
-- Shared `css/experience.css` is loaded after the existing interaction stylesheet on all 18 HTML pages.
+- Shared `css/experience.css` and `js/modules/experience-motion.js` load after the existing interaction layer on all 18 HTML pages.
 - Navigation, actions, property cards, filters, booking forms, chat, and admin/owner workspaces share the Manrope/Inter, teal/lime/sage system.
 - Current property illustration assets are flat SVG placeholders, not real property photography; visual authenticity is limited until real kos/room photos are supplied.
 
@@ -56,7 +56,8 @@ The active system uses deep teal (#062738), mineral teal (#00484F), controlled l
 - JavaScript syntax checks for 12 affected modules: passed.
 - Static DOM-ID checks for search, student chat, admin chat, and admin dashboard: passed. Booking confirmation IDs are generated dynamically when the review step is rendered.
 - Shared interaction stylesheet/module references are present on all 18 HTML pages.
-- `css/experience.css` is loaded after interaction styles on all 18 HTML pages; Manrope is loaded alongside Inter.
+- `css/experience.css` is loaded after interaction styles and `js/modules/experience-motion.js` after the shared interaction module on all 18 HTML pages; Manrope is loaded alongside Inter.
+- The area selector uses semantic tabs with Arrow/Home/End keyboard navigation and preserves focus across selection changes.
 - The homepage retains its original search form IDs, live catalogue count, Top 3 ad mount, and area-guide table mount. The area chooser reads counts from the existing catalogue.
 - CSS brace-balance checks passed for the global token sheet, shared interaction layer, components, pages, navbar and admin styles.
 - Legacy pink/violet and lilac combinations were removed from the active shared theme and relevant component declarations.
