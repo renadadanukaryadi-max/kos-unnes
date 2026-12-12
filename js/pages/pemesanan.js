@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sumDurasi = document.getElementById('sumDurasi');
   const sumTotalBiaya = document.getElementById('sumTotalBiaya');
 
-  const availableKos = AppStorage.getKosList().filter((k) => Number(k.kamarTersedia) > 0);
+  let availableKos = AppStorage.getKosList().filter((k) => Number(k.kamarTersedia) > 0);
 
   if (availableKos.length === 0) {
     container.innerHTML = `
@@ -87,15 +87,51 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  kosSelect.innerHTML = availableKos
-    .map(
-      (k) =>
-        `<option value="${KosUtils.escapeHTML(k.id)}">${KosUtils.escapeHTML(k.nama)} — ${KosUtils.escapeHTML(k.lokasi)} (${KosUtils.formatRupiah(k.harga)}/bln, sisa ${k.kamarTersedia})</option>`
-    )
-    .join('');
+  function refreshAvailableKosOptions() {
+    const allKos = AppStorage.getKosList();
+    const previousId = kosSelect.value || paramId || '';
+    availableKos = allKos.filter((kos) => Number(kos.kamarTersedia) > 0);
+    const options = [
+      '<option value="" disabled>Pilih kos yang masih tersedia</option>',
+      ...availableKos.map((kos) =>
+        '<option value="' + KosUtils.escapeHTML(kos.id) + '">' +
+          KosUtils.escapeHTML(kos.nama) + ' — ' + KosUtils.escapeHTML(kos.lokasi) +
+          ' (' + KosUtils.formatRupiah(kos.harga) + '/bln, sisa ' + Number(kos.kamarTersedia) + ')' +
+        '</option>'
+      )
+    ];
 
-  if (paramId && availableKos.some((k) => k.id === paramId)) {
-    kosSelect.value = paramId;
+    const previousKos = allKos.find((kos) => kos.id === previousId);
+    const previousStillAvailable = availableKos.some((kos) => kos.id === previousId);
+    if (previousId && previousKos && !previousStillAvailable) {
+      options.splice(1, 0,
+        '<option value="' + KosUtils.escapeHTML(previousKos.id) + '" disabled>' +
+        KosUtils.escapeHTML(previousKos.nama) + ' — saat ini penuh' +
+        '</option>'
+      );
+    }
+
+    kosSelect.innerHTML = options.join('');
+    if (previousStillAvailable) kosSelect.value = previousId;
+    else if (previousKos && !previousStillAvailable) kosSelect.value = previousId;
+    else if (availableKos.length) kosSelect.value = availableKos[0].id;
+    else kosSelect.value = '';
+
+    if (availableKos.length === 0) {
+      showError('Semua kamar sedang penuh. Pesanan belum dapat dibuat; silakan cek kembali nanti.');
+    } else if (previousKos && !previousStillAvailable) {
+      showError('Kos yang sebelumnya dipilih baru saja penuh. Pilih kos lain yang masih tersedia.');
+    } else {
+      clearError();
+    }
+    updateSummary();
+  }
+
+  refreshAvailableKosOptions();
+
+  if (!availableKos.length) {
+    KosUtils.refreshIcons();
+    return;
   }
   if (paramDurasi && ['1', '3', '6', '12'].includes(paramDurasi)) {
     durasiSelect.value = paramDurasi;
@@ -118,9 +154,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!stepperEl) return;
     stepperEl.querySelectorAll('.stepper-step').forEach((stepEl) => {
       const n = Number(stepEl.getAttribute('data-step'));
+      const isCurrent = n === stepNumber;
       stepEl.classList.remove('active', 'done');
       if (n < stepNumber) stepEl.classList.add('done');
-      else if (n === stepNumber) stepEl.classList.add('active');
+      else if (isCurrent) stepEl.classList.add('active');
+      if (isCurrent) stepEl.setAttribute('aria-current', 'step');
+      else stepEl.removeAttribute('aria-current');
     });
     if (stepperFillEl) {
       const pct = stepNumber === 1 ? 33 : stepNumber === 2 ? 67 : 100;
@@ -186,8 +225,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getSelectedKos() {
-    const freshList = AppStorage.getKosList().filter((k) => Number(k.kamarTersedia) > 0);
-    return freshList.find((k) => k.id === kosSelect.value) || availableKos.find((k) => k.id === kosSelect.value) || availableKos[0];
+    return AppStorage.getKosList().find(
+      (kos) => kos.id === kosSelect.value && Number(kos.kamarTersedia) > 0
+    ) || null;
   }
 
   function showError(msg) {
@@ -204,7 +244,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateSummary() {
     const kos = getSelectedKos();
-    if (!kos) return;
+    if (!kos) {
+      previewEl.innerHTML = '<div class="summary-selection-empty">Pilih kos yang masih memiliki kamar tersedia.</div>';
+      sumNamaKos.textContent = '-';
+      sumNamaPemesan.textContent = namaInput.value.trim() || '-';
+      if (sumWhatsapp) sumWhatsapp.textContent = waInput.value.trim() || '-';
+      if (sumEmail) sumEmail.textContent = emailInput.value.trim() || '-';
+      sumHargaSewa.textContent = '-';
+      sumTanggalMulai.textContent = tanggalInput.value || '-';
+      sumDurasi.textContent = (Number(durasiSelect.value) || 1) + ' Bulan';
+      sumTotalBiaya.textContent = '-';
+      return;
+    }
 
     const durasi = Number(durasiSelect.value) || 1;
     const total = kos.harga * durasi;
@@ -369,9 +420,27 @@ document.addEventListener('DOMContentLoaded', () => {
       confirmBtn.disabled = true;
       confirmBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span> Menyimpan Pesanan...';
 
+      const freshKos = AppStorage.getKosList().find((item) => item.id === kos.id);
+      if (!freshKos || Number(freshKos.kamarTersedia) <= 0) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = '<i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i> Konfirmasi &amp; Kirim ke Admin via WhatsApp';
+        KosUtils.refreshIcons();
+        reviewErr.textContent = 'Kamar pada kos ini baru saja penuh. Kembali dan pilih kos lain yang masih tersedia.';
+        reviewErr.style.display = 'block';
+        return;
+      }
+      if (Number(freshKos.harga) !== Number(kos.harga)) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = '<i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i> Konfirmasi &amp; Kirim ke Admin via WhatsApp';
+        KosUtils.refreshIcons();
+        reviewErr.textContent = 'Harga kos berubah sejak ringkasan dibuat. Kembali ke data pemesanan untuk meninjau estimasi terbaru.';
+        reviewErr.style.display = 'block';
+        return;
+      }
+
       const res = BookingModule.create(
         {
-          kos,
+          kos: freshKos,
           namaPemesan: draft.namaPemesan,
           whatsapp: draft.whatsapp,
           email: draft.email,
@@ -423,7 +492,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const kos = getSelectedKos();
     if (!kos) {
-      showError('Kos yang dipilih tidak lagi tersedia.');
+      showError('Kos yang dipilih tidak lagi tersedia. Pilih kos dengan kamar kosong sebelum melanjutkan.');
+      kosSelect.focus();
       return;
     }
 
@@ -436,6 +506,12 @@ document.addEventListener('DOMContentLoaded', () => {
       catatan: catatanInput.value.trim()
     });
   });
+
+  if (typeof AppSync !== 'undefined') {
+    AppSync.onDataChange((key) => {
+      if (key === AppStorage.KEYS.KOS) refreshAvailableKosOptions();
+    });
+  }
 
   updateSummary();
   KosUtils.refreshIcons();

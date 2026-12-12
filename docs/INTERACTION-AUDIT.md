@@ -1,34 +1,48 @@
-# KosUNNES — Interaction audit & implementation plan
+# KosUNNES — Interaction & Motion Review
 
-## Baseline reviewed
-- Repository: \`renadadanukaryadi-max/kos-unnes\`
-- Baseline: \`main\` at \`c0d06c6180a96e537610301f6ae6fe359e3149f0\`
-- Architecture: HTML5, CSS3, Vanilla JavaScript, browser \`localStorage\`.
+## Applied design skills
+- \`animation-systems\`: state-led movement, restrained easing, consistent duration tokens, reduced-motion support, and keyboard feedback.
+- \`editorial-service-booking\`: property imagery and information hierarchy lead the detail experience; booking is treated as a clear service flow with persistent context and operational states.
+- \`no-ai-design-slop\`: no decorative metrics, fabricated reviews, fake payment state, generic glass effects, or actions that only appear clickable.
 
-## Existing interaction inventory
-| Area | Existing behavior found in source | Gap / next improvement |
-|---|---|---|
-| Home | Hero form navigates to search; Top 3 ads and area guide render from stored data; favorites bind to cards | Add keyboard-accessible live suggestions, clear control, scroll progress |
-| Search | URL-backed filters, live filtering, sorting, mobile filter collapse, result count, reset | Add removable active-filter chips, price range slider, grid/list, compare and quick view after mapping existing contracts |
-| Property cards | Shared renderer, favorite binding, detail links | Verify actions and add consistent touch feedback |
-| Detail | Property information and booking entry are rendered by page module | Audit gallery keyboard/swipe and sticky/mobile booking |
-| Booking | Validation, summary, storage, WhatsApp handoff, status logic | Improve step feedback without changing storage keys or WhatsApp contract |
-| Student | Favorites, history, cancellation, chat modules exist | Verify visual states, keyboard behavior, unread semantics |
-| Admin | Role-guarded dashboards and CRUD/booking modules exist | Improve table search/sort and modal workflows incrementally |
-| Owner | Owner-scoped room updates, confirmation, room logs | Preserve ownership/bounds checks; improve form feedback |
+The KosUNNES navy/blue/yellow/gold identity and the existing Vanilla JavaScript architecture remain the product foundation. Editorial composition is used selectively rather than replacing the brand palette.
 
-## Architecture constraints
-- This is a local prototype, not a multi-device service. Data is isolated to each browser/device.
-- Do not change \`AppStorage.KEYS\`, role names, route paths, booking status values, or module APIs as part of visual improvements.
-- Authentication and authorization are client-side in this prototype; frontend role checks are not production security.
-- Search history has no dedicated key/module and is not fabricated.
-- Payment processing and email delivery are not implemented; preserve the manual WhatsApp handoff.
+## Existing behavior preserved
+- HTML5, CSS3, Vanilla JavaScript ES6+.
+- Existing localStorage keys, roles, route paths, booking status values, and module APIs.
+- Student, admin, and owner workflows.
+- Booking storage and WhatsApp Admin handoff; no online payment flow added.
+- Owner room availability updates and room-change history.
+- AppSync/localStorage tab synchronization only. This prototype does not provide cloud or cross-device synchronization.
 
-## Implementation slice
-1. Shared motion tokens and restrained card/touch states.
-2. Homepage autocomplete from current kos data: clear control, keyboard arrows, Enter selection, Escape, pointer dismissal.
-3. Back-to-top control with an actual document scroll progress ring.
-4. Keep existing data keys and business logic unchanged.
+## Interaction implementation
+| Area | Implemented behavior |
+|---|---|
+| Home | Dataset-backed autocomplete, clear action, keyboard suggestions, Top 3 scroll-snap carousel, real kos count, scroll progress and back-to-top |
+| Search | URL-backed real-time filters, min/max price range, dynamic location chips, removable filter chips, grid/list, empty state, quick preview, comparison capped at three, mobile filter sheet with apply/close and focus handling |
+| Property cards | Favorite, detail navigation, tactile feedback; discovery actions are enabled on search cards and placed in the information area rather than over the property photo |
+| Detail | Gallery thumbnails, lightbox keyboard/swipe, touch swipe on the gallery, facility tabs with keyboard navigation, native rules accordion, related kos from the existing data set, sticky/mobile booking CTA |
+| Booking | Existing two-stage data/review flow, inline validation, live estimate, preserved draft on return, fresh stock/price check before creating the booking, existing WhatsApp handoff |
+| Student chat | Message search, Enter-to-send, Shift+Enter newline, character count, auto-scroll, quick prompts, unread state based on the thread counter |
+| Admin chat | Conversation search, message search, Enter-to-send, Shift+Enter newline, character count, auto-scroll, unread state based on the actual user unread counter |
+| Admin dashboard | Existing live statistics plus a six-month booking trend calculated only from valid \`createdAt\` values |
+| Owner | Existing owner-scoped plus/minus/direct room input, bounds validation, confirmation, and history remain in place |
+
+## Motion and accessibility
+- Shared motion uses the existing design-token system and transform/opacity where appropriate.
+- Reduced motion is respected.
+- Scroll reveal is progressive enhancement: content is visible by default and is hidden for reveal only after IntersectionObserver successfully initializes.
+- Native disclosure/slider/checkbox controls are retained where they offer better keyboard and assistive-technology behavior.
+- Dialogs return focus and contain keyboard focus while open.
+
+## Explicit prototype limitations
+- Search history is not stored by the current app, so no fake search history is shown.
+- Chat “delivered” and “read” states are not asserted; only the available local unread counters are used.
+- WhatsApp remains the confirmation handoff; there is no online payment integration.
+- Availability and chat synchronization are local to supported browser storage and tabs, not cloud or other devices.
+- Authentication and role checks remain client-side prototype behavior and are not production security.
 
 ## Verification status
-Source-level integration only. Browser tests across student/admin/owner roles, responsive viewports, and console checks remain necessary before full acceptance.
+- JavaScript syntax checks run for the modified modules: pending final batch check after this revision.
+- Source-level consistency checks: ongoing.
+- Browser testing at desktop/tablet/mobile widths and full role-based regression testing have not been performed in this environment. Do not treat the work as production-ready until those tests are completed.

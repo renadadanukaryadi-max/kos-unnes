@@ -234,3 +234,14 @@
   .kos-card:active,.scroll-progress-top:active,.kos-quickview-dialog,.kos-compare-dialog{transform:none!important;}
   .top-ads-carousel{scroll-behavior:auto;}
 }
+/* Admin chart uses valid booking.createdAt records only. */
+.booking-trend-description{margin-top:4px;color:var(--text-muted);font-size:.8rem;}
+.booking-trend-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:14px;min-height:190px;padding:14px 4px 2px;}
+.booking-trend-column{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0;min-height:174px;}
+.booking-trend-count{color:var(--navy);font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums;}
+.booking-trend-track{display:flex;align-items:flex-end;justify-content:center;width:min(100%,52px);height:112px;border-bottom:1px solid var(--border-strong);background:linear-gradient(to top,rgba(239,240,240,.7),transparent 70%);}
+.booking-trend-bar{display:block;width:100%;min-height:0;border-radius:4px 4px 0 0;background:var(--blue);transition:height var(--dur-ui) var(--ease-out);}
+.booking-trend-month{color:var(--text-muted);font-size:.76rem;text-transform:capitalize;}
+.booking-trend-empty{padding:24px;border:1px dashed var(--border-strong);border-radius:var(--radius-sm);color:var(--text-muted);font-size:.86rem;text-align:center;}
+@media(max-width:560px){.booking-trend-chart{gap:7px;padding-inline:0;}.booking-trend-track{width:min(100%,36px);height:92px;}.booking-trend-column{min-height:148px;gap:6px;}.booking-trend-month{font-size:.7rem;}}
+@media(prefers-reduced-motion:reduce){.booking-trend-bar{transition:none!important;}}

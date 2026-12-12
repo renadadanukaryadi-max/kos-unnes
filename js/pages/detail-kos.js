@@ -203,16 +203,23 @@ document.addEventListener('DOMContentLoaded', () => {
           </section>
 
           <section class="detail-section">
-            <h2 class="detail-card-title">Peraturan &amp; Jam Akses</h2>
-            <ul class="detail-rules-list">
-              ${(kos.peraturan || ['Menjaga kebersihan dan ketertiban bersama.'])
-                .map((rule) => `<li><i data-lucide="alert-circle" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(rule)}</li>`)
-                .join('')}
-            </ul>
-            <div class="access-hours-box">
-              <i data-lucide="clock" width="18" height="18" aria-hidden="true"></i>
-              <div><strong>Jam Akses:</strong> ${KosUtils.escapeHTML(kos.jamAkses || '24 Jam')}</div>
-            </div>
+            <details class="detail-accordion" open>
+              <summary>
+                <span>Peraturan &amp; Jam Akses</span>
+                <i data-lucide="chevron-down" width="18" height="18" aria-hidden="true"></i>
+              </summary>
+              <div class="detail-accordion-body">
+                <ul class="detail-rules-list">
+                  ${(kos.peraturan || ['Menjaga kebersihan dan ketertiban bersama.'])
+                    .map((rule) => `<li><i data-lucide="alert-circle" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(rule)}</li>`)
+                    .join('')}
+                </ul>
+                <div class="access-hours-box">
+                  <i data-lucide="clock" width="18" height="18" aria-hidden="true"></i>
+                  <div><strong>Jam Akses:</strong> ${KosUtils.escapeHTML(kos.jamAkses || '24 Jam')}</div>
+                </div>
+              </div>
+            </details>
           </section>
 
           <section class="detail-section">

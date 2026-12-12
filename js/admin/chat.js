@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputEl = document.getElementById('adminChatInput');
   const sendBtn = document.getElementById('adminChatSendBtn');
   const charCount = document.getElementById('adminChatCharCount');
+  const messageSearchInput = document.getElementById('adminChatMessageSearch');
 
   let activeThreadId = null;
 
@@ -115,7 +116,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     form.style.display = 'flex';
-    const msgs = ChatModule.getMessages(thread.id, currentAdmin);
+    const allMessages = ChatModule.getMessages(thread.id, currentAdmin);
+    const query = (messageSearchInput?.value || '').trim().toLocaleLowerCase('id-ID');
+    const msgs = query
+      ? allMessages.filter((message) => String(message.text || '').toLocaleLowerCase('id-ID').includes(query))
+      : allMessages;
+
+    if (query && msgs.length === 0) {
+      messagesEl.innerHTML = '<div class="chat-search-empty"><strong>Pesan tidak ditemukan</strong><span>Coba kata kunci lain atau hapus pencarian.</span></div>';
+      ChatModule.markRead(thread.id, 'admin');
+      ChatModule.updateBadges();
+      updateComposerState();
+      return;
+    }
+
     let lastDate = '';
     messagesEl.innerHTML = msgs
       .map((m, idx) => {
@@ -140,10 +154,10 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `${KosUtils.escapeHTML(m.senderNama || 'Admin')} (Admin)`
             : KosUtils.escapeHTML(m.senderNama || thread.userNama);
 
-        const isLastMsg = idx === msgs.length - 1;
+        const isLastMsg = m.id === allMessages[allMessages.length - 1]?.id;
         const statusHtml =
           m.senderRole === 'admin' && isLastMsg
-            ? thread.unreadStudent === 0
+            ? thread.unreadUser === 0
               ? '<span class="chat-status-read">&middot; Dibuka mahasiswa</span>'
               : '<span>&middot; Tersimpan di perangkat ini</span>'
             : '';
@@ -172,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const item = e.target.closest('[data-thread-id]');
     if (!item) return;
     activeThreadId = item.getAttribute('data-thread-id');
+    if (messageSearchInput) messageSearchInput.value = '';
     layoutEl.classList.add('show-conversation');
     renderActiveConversation();
     renderThreads();
@@ -185,6 +200,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   searchInput.addEventListener('input', renderThreads);
+  if (messageSearchInput) {
+    messageSearchInput.addEventListener('input', () => {
+      if (activeThreadId) renderActiveConversation();
+    });
+  }
 
   function sendReply() {
     if (!activeThreadId || !inputEl.value.trim()) return;

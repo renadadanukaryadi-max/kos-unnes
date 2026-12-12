@@ -148,6 +148,28 @@ const KosUtils = {
     );
   },
 
+  trapFocus(container, event) {
+    if (!container || event.key !== 'Tab') return;
+    const focusable = Array.from(
+      container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((element) => element.getClientRects().length > 0 && !element.hasAttribute('hidden'));
+
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  },
+
   initScrollReveal(root = document) {
     const targets = root.querySelectorAll('.reveal-on-scroll, .reveal-stagger');
     if (!targets.length) return;
@@ -268,7 +290,11 @@ const KosUtils = {
       };
 
       const onKey = (e) => {
-        if (e.key === 'Escape') cleanup(false);
+        if (e.key === 'Escape') {
+          cleanup(false);
+          return;
+        }
+        this.trapFocus(backdrop, e);
       };
       document.addEventListener('keydown', onKey);
 
@@ -337,8 +363,15 @@ const KosUtils = {
       };
 
       const onKey = (e) => {
-        if (e.key === 'Escape') cleanup(null);
-        if (e.key === 'Enter') cleanup(input.value);
+        if (e.key === 'Escape') {
+          cleanup(null);
+          return;
+        }
+        if (e.key === 'Enter') {
+          cleanup(input.value);
+          return;
+        }
+        this.trapFocus(backdrop, e);
       };
       document.addEventListener('keydown', onKey);
 
@@ -424,9 +457,13 @@ const KosUtils = {
     };
 
     const onKey = (e) => {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') {
+        close();
+        return;
+      }
       if (e.key === 'ArrowLeft' && images.length > 1) updateSlide(current - 1);
       if (e.key === 'ArrowRight' && images.length > 1) updateSlide(current + 1);
+      this.trapFocus(backdrop, e);
     };
     document.addEventListener('keydown', onKey);
 
@@ -570,7 +607,7 @@ const KosUtils = {
     const facilities = (kos.fasilitas || []).map((item) => '<span class="facility-chip">' + this.escapeHTML(item) + '</span>').join('');
     const roomStatus = this.deriveRoomStatus(kos.kamarTersedia);
     const statusClass = this.getStatusBadgeClass(roomStatus);
-    overlay.innerHTML = __BT__
+    overlay.innerHTML =
       '<section class="kos-quickview-dialog">' +
         '<button type="button" class="kos-dialog-close" aria-label="Tutup pratinjau">×</button>' +
         '<div class="kos-quickview-media"><img src="' + photo + '" alt="' + this.escapeHTML(kos.nama) + '"></div>' +
@@ -595,7 +632,13 @@ const KosUtils = {
         if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
       }, this.prefersReducedMotion() ? 0 : 180);
     };
-    const onEscape = (event) => { if (event.key === 'Escape') close(); };
+    const onEscape = (event) => {
+      if (event.key === 'Escape') {
+        close();
+        return;
+      }
+      this.trapFocus(overlay, event);
+    };
     document.addEventListener('keydown', onEscape);
     overlay.querySelector('.kos-dialog-close').addEventListener('click', close);
     overlay.querySelector('.js-close-quickview').addEventListener('click', close);
