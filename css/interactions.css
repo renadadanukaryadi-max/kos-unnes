@@ -263,3 +263,315 @@
 .admin-table tbody tr{animation:adminTableRowIn 180ms var(--ease-out) both;}
 @keyframes adminTableRowIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.admin-table tbody tr{animation:none!important;}}
+
+
+/* ==========================================================================
+   Zesty Resurgence Theme Layer
+   Shared by public, student, admin and owner pages.
+   Palette: #FFDEFD · #DDFF00 · #FF4C79 · #4712C4 · #00484F · #062738
+   ========================================================================== */
+
+::selection {
+  background: var(--palette-lime);
+  color: var(--palette-deep);
+}
+
+/* Global navigation becomes the deep teal gradient anchor. */
+.navbar {
+  background: var(--gradient-6);
+  border-bottom-color: rgba(221, 255, 0, 0.22);
+  box-shadow: 0 3px 16px rgba(6, 39, 56, 0.16);
+}
+.navbar-brand,
+.navbar-brand span {
+  color: #FFFFFF;
+}
+.navbar-brand span em {
+  color: var(--palette-lime);
+}
+.nav-link {
+  color: rgba(255, 255, 255, 0.78);
+}
+.nav-link:hover,
+.nav-link.active {
+  color: var(--palette-lime);
+  background: rgba(221, 255, 0, 0.12);
+}
+.nav-link.active {
+  box-shadow: inset 0 -2px 0 var(--palette-lime);
+}
+.navbar-toggle {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.navbar-toggle:hover {
+  color: var(--palette-lime);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(221, 255, 0, 0.45);
+}
+.navbar .btn-outline {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+.navbar .btn-outline:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+.navbar .btn-primary {
+  color: var(--palette-deep);
+  background: var(--gradient-3);
+  box-shadow: none;
+}
+@media (max-width: 768px) {
+  .navbar-menu {
+    background: var(--gradient-6);
+    border-bottom-color: rgba(221, 255, 0, 0.22);
+  }
+  .navbar-menu.open .navbar-actions-mobile {
+    border-top-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* Primary actions use a legible dark gradient; bright colors remain accents. */
+.btn-primary {
+  color: #FFFFFF;
+  background: var(--gradient-6);
+  box-shadow: 0 3px 10px rgba(0, 72, 79, 0.2);
+}
+.btn-primary:hover {
+  color: #FFFFFF;
+  background: var(--gradient-6);
+  box-shadow: 0 6px 16px rgba(0, 72, 79, 0.26);
+  filter: brightness(1.13);
+}
+.btn-accent {
+  color: var(--palette-deep);
+  background: var(--gradient-3);
+  box-shadow: 0 3px 12px rgba(255, 76, 121, 0.18);
+}
+.btn-accent:hover {
+  color: var(--palette-deep);
+  filter: saturate(1.08) brightness(1.02);
+}
+.btn-outline-primary {
+  color: var(--palette-teal);
+  border-color: var(--palette-teal);
+}
+.btn-outline-primary:hover {
+  color: #FFFFFF;
+  background: var(--gradient-6);
+}
+
+/* Homepage hero and major brand surfaces. */
+.hero {
+  background: var(--gradient-6);
+}
+.hero::after {
+  background: var(--gradient-5);
+  opacity: 0.2;
+}
+.hero-subtitle {
+  color: rgba(255, 255, 255, 0.84);
+}
+.hero-search-card:focus-within {
+  box-shadow: 0 22px 46px rgba(6, 39, 56, 0.24), 0 0 0 2px rgba(221, 255, 0, 0.4);
+}
+.hero-kos-counter {
+  color: rgba(255, 255, 255, 0.86);
+}
+.hero-kos-counter::before {
+  background: var(--palette-lime);
+}
+.footer {
+  background: var(--gradient-6);
+}
+.footer::before {
+  background: var(--gradient-4);
+}
+.footer-links a:hover {
+  color: var(--palette-lime);
+}
+
+/* Keep content surfaces calm; use the saturated gradients for clear hierarchy. */
+.page-header {
+  background: #F8F2F8;
+  border-bottom: 1px solid var(--border-color);
+}
+.page-header h1,
+.section-title,
+h1, h2, h3, h4, h5, h6 {
+  color: var(--palette-deep);
+}
+.section-subtitle,
+.page-header p {
+  color: var(--text-secondary);
+}
+
+/* Property cards, labels and category accents. */
+.badge-putra {
+  background: #F0EAFE;
+  color: var(--palette-violet);
+}
+.badge-putri {
+  background: #FFE5EC;
+  color: #A9224B;
+}
+.badge-campur {
+  background: #F1F8D8;
+  color: #365000;
+}
+.badge-sponsored {
+  background: rgba(6, 39, 56, 0.94);
+  color: var(--palette-lime);
+}
+.badge-rank {
+  background: var(--gradient-3);
+  color: var(--palette-deep);
+}
+.kos-card-sponsored {
+  border-color: rgba(221, 255, 0, 0.68);
+}
+.kos-card-promo {
+  background: linear-gradient(145deg, #FFDEFD 0%, #F3F8D8 100%);
+  border-color: rgba(0, 72, 79, 0.28);
+}
+.kos-card-promo-icon {
+  background: var(--gradient-1);
+  color: var(--palette-deep);
+}
+.kos-card-fav.active,
+.kos-card-fav:hover {
+  color: var(--palette-pink);
+}
+.kos-card-fav.active {
+  background: #FFE5EC;
+}
+.kos-card-fav.active svg {
+  fill: var(--palette-pink);
+}
+.kos-card-action:hover,
+.kos-card-action.active {
+  color: var(--palette-teal);
+  border-color: var(--palette-teal);
+  background: var(--primary-soft);
+}
+
+/* Search controls and selected states. */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--palette-teal);
+  box-shadow: 0 0 0 3px rgba(0, 72, 79, 0.14);
+}
+.location-chip:hover,
+.location-chip.active,
+.results-view-btn.active {
+  color: var(--palette-teal);
+  border-color: var(--palette-teal);
+  background: var(--primary-soft);
+}
+.active-filter-chip {
+  color: var(--palette-deep);
+  border-color: rgba(71, 18, 196, 0.18);
+  background: #F0EAFE;
+}
+.price-range-control::before {
+  background: linear-gradient(to right, var(--border-strong) 0 var(--range-start), var(--palette-pink) var(--range-start) var(--range-end), var(--border-strong) var(--range-end) 100%);
+}
+.price-range-control input[type=range]::-webkit-slider-thumb {
+  background: var(--palette-teal);
+  box-shadow: 0 0 0 1px var(--palette-teal);
+}
+.price-range-control input[type=range]::-moz-range-thumb {
+  background: var(--palette-teal);
+  box-shadow: 0 0 0 1px var(--palette-teal);
+}
+.price-range-control input[type=range]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(0, 72, 79, 0.2);
+}
+.compare-selection-bar {
+  border-top: 2px solid var(--palette-pink);
+}
+
+/* Student and admin dashboards share the same palette semantics. */
+.admin-nav-link.active {
+  color: var(--palette-deep);
+  background: var(--gradient-3);
+  box-shadow: 0 4px 12px rgba(255, 76, 121, 0.18);
+}
+.admin-sidebar .admin-brand small {
+  color: var(--palette-lime);
+}
+.admin-table th,
+.guide-table th {
+  background: #F2EDF3;
+}
+.admin-table tr:hover td,
+.guide-table tr:hover td {
+  background: rgba(221, 255, 0, 0.08);
+}
+.stat-icon-green {
+  color: var(--palette-deep);
+  background: var(--gradient-1);
+}
+.stat-icon-amber {
+  color: var(--palette-deep);
+  background: var(--gradient-3);
+}
+.stat-icon-blue {
+  color: var(--palette-violet);
+  background: #F0EAFE;
+}
+.booking-trend-bar {
+  background: var(--gradient-2);
+}
+.booking-trend-track {
+  background: linear-gradient(to top, rgba(0, 72, 79, 0.1), transparent 72%);
+}
+.stepper-step.active .stepper-circle {
+  color: var(--palette-deep);
+  background: var(--gradient-3);
+  border-color: var(--palette-pink);
+  box-shadow: 0 3px 10px rgba(255, 76, 121, 0.18);
+}
+.stepper-progress-fill {
+  background: var(--gradient-4);
+}
+
+/* Chat bubbles use the deepest gradient for readable contrast. */
+.chat-bubble-row.me .chat-bubble {
+  color: #FFFFFF;
+  background: var(--gradient-6);
+}
+.chat-bubble-row.me .chat-link {
+  color: var(--palette-lime);
+}
+.chat-bubble-row.other .chat-bubble {
+  color: var(--palette-deep);
+  background: #FFFCFF;
+}
+.chat-bubble-row.system .chat-bubble {
+  color: var(--palette-teal);
+  background: #F3F8DE;
+  border-color: rgba(0, 72, 79, 0.16);
+}
+.chat-status-read {
+  color: var(--palette-teal);
+}
+.chat-thread-item.active {
+  background: var(--primary-soft);
+  border-left-color: var(--palette-pink);
+}
+
+/* Keep keyboard focus visible against both light and dark gradient surfaces. */
+:focus-visible {
+  outline-color: var(--palette-teal);
+}
+.navbar :focus-visible,
+.admin-sidebar :focus-visible {
+  outline-color: var(--palette-lime);
+}
+
+/* Motion settings and existing interaction states are intentionally untouched. */
