@@ -1129,3 +1129,67 @@ html.motion-ready [data-motion-reveal="card"].is-in-view { transform: translate3
   .kos-card-availability-track>span,.detail-gallery-main img { animation: none !important; }
   .kos-card,.kos-card-media img,.kos-card-fav,.kos-card-action,.detail-gallery-arrow,.detail-thumb { transition: none !important; }
 }
+
+
+/* --------------------------------------------------------------------------
+   Stage 3 — feedback that confirms real state changes.
+   -------------------------------------------------------------------------- */
+.kos-card-fav:active { transform: scale(.92); }
+.kos-card-fav.is-heart-pop { animation: kxHeartPop 390ms cubic-bezier(.2,.8,.25,1) both; }
+@keyframes kxHeartPop {
+  0% { transform: scale(1); }
+  36% { transform: scale(1.2); }
+  68% { transform: scale(.94); }
+  100% { transform: scale(1); }
+}
+.kos-card-action:active { transform: scale(.97); }
+.kos-card-action.is-compare-pop { animation: kxComparePop 300ms cubic-bezier(.2,.8,.25,1) both; }
+@keyframes kxComparePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(.94); }
+  100% { transform: scale(1); }
+}
+.results-count.is-count-changing strong { display: inline-block; animation: kxCountTick 260ms var(--kx-ease) both; }
+@keyframes kxCountTick {
+  from { opacity: .35; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.search-empty-enter { animation: kxEmptyIn 320ms var(--kx-ease) both; }
+@keyframes kxEmptyIn {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body.kos-dialog-open { overflow: hidden; }
+.kos-quickview-backdrop,.kos-compare-backdrop {
+  background: rgba(6,24,31,.68);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  transition: opacity 230ms ease,visibility 230ms ease;
+}
+.kos-quickview-dialog,.kos-compare-dialog {
+  opacity: .94;
+  transform: translate3d(0,14px,0) scale(.98);
+  transition: opacity 220ms ease,transform 270ms var(--kx-ease);
+  will-change: opacity,transform;
+}
+.kos-quickview-backdrop.open .kos-quickview-dialog,
+.kos-compare-backdrop.open .kos-compare-dialog {
+  opacity: 1;
+  transform: translate3d(0,0,0) scale(1);
+}
+.kos-dialog-close {
+  transition: color 170ms ease,background-color 170ms ease,border-color 170ms ease,transform 220ms var(--kx-ease);
+}
+.kos-dialog-close:hover { transform: rotate(90deg); border-color: #B9CBBE; }
+.active-filter-chip,.location-chip {
+  transition: color 160ms ease,background-color 160ms ease,border-color 160ms ease,transform 180ms var(--kx-ease),opacity 160ms ease;
+}
+.active-filter-chip:active,.location-chip:active { transform: scale(.97); }
+@media(prefers-reduced-motion:reduce) {
+  .kos-card-fav.is-heart-pop,.kos-card-action.is-compare-pop,
+  .results-count.is-count-changing strong,.search-empty-enter { animation: none !important; }
+  .kos-quickview-backdrop,.kos-compare-backdrop,
+  .kos-quickview-dialog,.kos-compare-dialog,
+  .kos-dialog-close,.active-filter-chip,.location-chip { transition: none !important; }
+  body.kos-dialog-open { scroll-behavior: auto; }
+}
