@@ -5,7 +5,7 @@
 - \`editorial-service-booking\`: property imagery and information hierarchy lead the detail experience; booking is treated as a clear service flow with persistent context and operational states.
 - \`no-ai-design-slop\`: no decorative metrics, fabricated reviews, fake payment state, generic glass effects, or actions that only appear clickable.
 
-The source reference is interpreted rather than copied literally. The active KosUNNES system uses deep teal (#062738), mineral teal (#00484F), electric lime (#DDFF00), and sage/off-white neutrals. Pink and violet have been removed from active UI styling because they competed with the core brand. Reusable gradients stay within the teal, green, lime, and sage family. Primary buttons use a restrained deep-teal gradient; lime is reserved for selected states and concise emphasis.
+The active system uses deep teal (#062738), mineral teal (#00484F), controlled lime (#DDF06F), and sage/off-white neutrals. Pink and violet are excluded from active UI styling. Primary actions use solid mineral teal (not multi-stop pink/yellow gradients). Manrope establishes a contemporary product UI hierarchy, with Inter for dense supporting text. The experience layer removes the serif-led editorial treatment and floating capsule nav that did not fit the product direction.
 
 ## Existing behavior preserved
 - HTML5, CSS3, Vanilla JavaScript ES6+.
@@ -14,6 +14,13 @@ The source reference is interpreted rather than copied literally. The active Kos
 - Booking storage and WhatsApp Admin handoff; no online payment flow added.
 - Owner room availability updates and room-change history.
 - AppSync/localStorage tab synchronization only. This prototype does not provide cloud or cross-device synchronization.
+
+## Visual system and experience refresh
+- Homepage discovery hero uses an asymmetric split layout with a high-contrast product headline, real catalogue count, and a location selector populated from the actual area dataset.
+- Search remains connected to the existing query/URL flow; hero controls retain their IDs and event handlers.
+- Shared `css/experience.css` is loaded after the existing interaction stylesheet on all 18 HTML pages.
+- Navigation, actions, property cards, filters, booking forms, chat, and admin/owner workspaces share the Manrope/Inter, teal/lime/sage system.
+- Current property illustration assets are flat SVG placeholders, not real property photography; visual authenticity is limited until real kos/room photos are supplied.
 
 ## Interaction implementation
 | Area | Implemented behavior |
@@ -49,6 +56,8 @@ The source reference is interpreted rather than copied literally. The active Kos
 - JavaScript syntax checks for 12 affected modules: passed.
 - Static DOM-ID checks for search, student chat, admin chat, and admin dashboard: passed. Booking confirmation IDs are generated dynamically when the review step is rendered.
 - Shared interaction stylesheet/module references are present on all 18 HTML pages.
+- `css/experience.css` is loaded after interaction styles on all 18 HTML pages; Manrope is loaded alongside Inter.
+- The homepage retains its original search form IDs, live catalogue count, Top 3 ad mount, and area-guide table mount. The area chooser reads counts from the existing catalogue.
 - CSS brace-balance checks passed for the global token sheet, shared interaction layer, components, pages, navbar and admin styles.
 - Legacy pink/violet and lilac combinations were removed from the active shared theme and relevant component declarations.
 - Source checks confirm the fresh-stock/price booking guard, real unread-counter names, and chart aggregation from valid booking timestamps.
