@@ -90,6 +90,13 @@
                 step="50000"
               >
             </div>
+            <div class="filter-price-slider">
+              <div class="filter-price-slider-meta">
+                <label for="filterPriceRange">Batas harga maksimum</label>
+                <strong id="filterPriceRangeLabel">Semua harga</strong>
+              </div>
+              <input type="range" id="filterPriceRange" min="0" max="1500000" step="50000" value="1500000" aria-label="Batas harga maksimum">
+            </div>
           </div>
 
           <div class="filter-group">
@@ -167,9 +174,30 @@
                 <option value="rating-desc">Rating Tertinggi</option>
               </select>
             </div>
+            <div class="results-view-toggle" role="group" aria-label="Tampilan hasil">
+              <button type="button" class="results-view-btn active" data-view="grid" aria-pressed="true" aria-label="Tampilan grid" title="Grid">
+                <i data-lucide="grid-2x2" width="17" height="17" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="results-view-btn" data-view="list" aria-pressed="false" aria-label="Tampilan daftar" title="Daftar">
+                <i data-lucide="list" width="17" height="17" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
 
-          <div id="cariKosGrid" class="results-grid"></div>
+          <div id="locationQuickChips" class="location-quick-chips" aria-label="Filter wilayah cepat"></div>
+          <div id="activeFilterChips" class="active-filter-chips" aria-live="polite"></div>
+          <div id="cariKosGrid" class="results-grid" aria-live="polite"></div>
+
+          <div class="compare-selection-bar" id="compareSelectionBar" hidden>
+            <div>
+              <strong><span id="compareSelectionCount">0</span> kos dipilih</strong>
+              <small>Pilih 2–3 kos untuk membandingkan.</small>
+            </div>
+            <div class="compare-selection-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="clearCompareBtn">Hapus pilihan</button>
+              <button type="button" class="btn btn-primary btn-sm" id="openCompareBtn" disabled>Bandingkan</button>
+            </div>
+          </div>
         </section>
       </div>
     </div>

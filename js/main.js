@@ -487,6 +487,14 @@ const KosUtils = {
           >
             <i data-lucide="heart" width="18" height="18" aria-hidden="true"></i>
           </button>
+          <div class="kos-card-actions">
+            <button type="button" class="kos-card-action" data-quickview-id="${this.escapeHTML(kos.id)}" aria-label="Lihat pratinjau ${safeName}">
+              <i data-lucide="eye" width="15" height="15" aria-hidden="true"></i><span>Pratinjau</span>
+            </button>
+            <button type="button" class="kos-card-action kos-card-compare" data-compare-id="${this.escapeHTML(kos.id)}" aria-pressed="false">
+              <i data-lucide="scale" width="15" height="15" aria-hidden="true"></i><span>Bandingkan</span>
+            </button>
+          </div>
         </div>
 
         <div class="kos-card-body">
@@ -528,6 +536,54 @@ const KosUtils = {
   /**
    * Mendelegasikan klik tombol favorit dan klik kartu untuk membuka detail.
    */
+  /**
+   * Preview a real kos record without navigating away from search.
+   */
+  openKosQuickView(kos) {
+    if (!kos) return;
+    const previousFocus = document.activeElement;
+    const overlay = document.createElement('div');
+    overlay.className = 'kos-quickview-backdrop';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'kosQuickViewTitle');
+    const photo = this.escapeHTML(kos.foto || 'assets/images/kos/kos-1.svg');
+    const facilities = (kos.fasilitas || []).map((item) => '<span class="facility-chip">' + this.escapeHTML(item) + '</span>').join('');
+    const roomStatus = this.deriveRoomStatus(kos.kamarTersedia);
+    const statusClass = this.getStatusBadgeClass(roomStatus);
+    overlay.innerHTML = __BT__
+      '<section class="kos-quickview-dialog">' +
+        '<button type="button" class="kos-dialog-close" aria-label="Tutup pratinjau">×</button>' +
+        '<div class="kos-quickview-media"><img src="' + photo + '" alt="' + this.escapeHTML(kos.nama) + '"></div>' +
+        '<div class="kos-quickview-content">' +
+          '<span class="badge ' + statusClass + '">' + this.escapeHTML(roomStatus) + ' · ' + (Number(kos.kamarTersedia) || 0) + ' kamar</span>' +
+          '<p class="kos-quickview-location">' + this.escapeHTML(kos.lokasi || 'Gunungpati') + ', Gunungpati</p>' +
+          '<h2 id="kosQuickViewTitle">' + this.escapeHTML(kos.nama) + '</h2>' +
+          '<p class="kos-quickview-price">' + this.formatRupiah(kos.harga) + '<span> / bulan</span></p>' +
+          '<p>' + this.escapeHTML(kos.deskripsi || 'Informasi deskripsi belum tersedia.') + '</p>' +
+          '<div class="kos-quickview-facilities">' + (facilities || '<span class="facility-chip">Fasilitas belum dicantumkan</span>') + '</div>' +
+          '<div class="kos-quickview-actions"><a class="btn btn-primary" href="detail-kos.html?id=' + encodeURIComponent(kos.id) + '">Lihat detail lengkap</a>' +
+          '<button type="button" class="btn btn-outline js-close-quickview">Tutup</button></div>' +
+        '</div></section>';
+    document.body.appendChild(overlay);
+    this.refreshIcons();
+    requestAnimationFrame(() => overlay.classList.add('open'));
+    const close = () => {
+      document.removeEventListener('keydown', onEscape);
+      overlay.classList.remove('open');
+      window.setTimeout(() => {
+        overlay.remove();
+        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+      }, this.prefersReducedMotion() ? 0 : 180);
+    };
+    const onEscape = (event) => { if (event.key === 'Escape') close(); };
+    document.addEventListener('keydown', onEscape);
+    overlay.querySelector('.kos-dialog-close').addEventListener('click', close);
+    overlay.querySelector('.js-close-quickview').addEventListener('click', close);
+    overlay.addEventListener('click', (event) => { if (event.target === overlay) close(); });
+    overlay.querySelector('.kos-dialog-close').focus();
+  },
+
   bindFavoriteButtons(container) {
     if (!container) return;
     container.addEventListener('click', (e) => {
