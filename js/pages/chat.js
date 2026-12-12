@@ -225,13 +225,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Polling cadangan ringan tiap 4 detik saat tab aktif
-  setInterval(() => {
-    if (!document.hidden) {
-      renderMessages();
-    }
-  }, 4000);
-
   updateComposerState();
   renderMessages();
   KosUtils.refreshIcons();

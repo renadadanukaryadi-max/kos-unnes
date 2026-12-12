@@ -222,13 +222,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  setInterval(() => {
-    if (!document.hidden) {
-      renderThreads();
-      if (activeThreadId) renderActiveConversation();
-    }
-  }, 4000);
-
   renderThreads();
   ChatModule.updateBadges();
   KosUtils.refreshIcons();

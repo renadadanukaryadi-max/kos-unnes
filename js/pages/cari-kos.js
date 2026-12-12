@@ -178,7 +178,8 @@ document.addEventListener('DOMContentLoaded', () => {
     filterPanel.classList.toggle('mobile-open',open);
     document.body.classList.toggle('filter-sheet-open',open);
     mobileFilterToggle.setAttribute('aria-expanded',String(open));
-    if(!open)mobileFilterToggle.focus();
+    if(open)closeMobileFilter.focus();
+    else mobileFilterToggle.focus();
   }
   mobileFilterToggle.addEventListener('click',()=>setMobileFilterOpen(!filterPanel.classList.contains('mobile-open')));
   closeMobileFilter.addEventListener('click',()=>setMobileFilterOpen(false));
