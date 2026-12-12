@@ -259,3 +259,7 @@
 
 /* Shared compare tray for property cards outside the search results controller. */
 .global-compare-bar{z-index:82;}
+
+.admin-table tbody tr{animation:adminTableRowIn 180ms var(--ease-out) both;}
+@keyframes adminTableRowIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.admin-table tbody tr{animation:none!important;}}

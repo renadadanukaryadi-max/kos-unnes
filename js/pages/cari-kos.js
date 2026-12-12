@@ -63,8 +63,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const prices = AppStorage.getKosList().map((kos) => Number(kos.harga) || 0);
     priceCeiling = Math.max(50000, Math.ceil(Math.max(0, ...prices) / 50000) * 50000);
 
+    minPriceRange.min = '0';
+    maxPriceRange.min = '50000';
     [minPriceRange, maxPriceRange].forEach((range) => {
-      range.min = '0';
       range.max = String(priceCeiling);
       range.step = '50000';
     });
