@@ -453,6 +453,14 @@ a { text-underline-offset: 3px; }
 .compare-selection-bar { border-radius: 10px; border-top: 3px solid #A9C42A; box-shadow: 0 14px 36px rgba(6,39,56,.13); }
 .kos-quickview-dialog,.kos-compare-dialog { border-radius: 12px; box-shadow: 0 24px 60px rgba(6,39,56,.2); }
 
+/* Disable legacy hero timings; the copy now enters as one coherent unit. */
+.hero .hero-title,
+.hero .hero-subtitle,
+.hero .hero-search-card,
+.hero .hero-kos-counter {
+  animation: none;
+}
+
 /* Motion: small, state-driven, and reduced-motion aware. */
 @media(prefers-reduced-motion:no-preference) {
   .hero-copy { animation: kxEnter 460ms cubic-bezier(.2,.75,.25,1) both; }
