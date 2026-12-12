@@ -604,7 +604,7 @@ const KosUtils = {
         </div>
       </article>
     `;
-  },,
+  },
 
   /**
    * Mendelegasikan klik tombol favorit dan klik kartu untuk membuka detail.
