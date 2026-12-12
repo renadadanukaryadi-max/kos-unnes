@@ -32,6 +32,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const tipeBadge = KosUtils.getTipeBadgeClass(kos.tipe);
   const statusBadge = KosUtils.getStatusBadgeClass(kos.statusKamar);
   const isAvailable = kos.kamarTersedia > 0;
+  const availableRooms = Math.max(0, Number(kos.kamarTersedia) || 0);
+  const totalRooms = Math.max(availableRooms, Number(kos.totalKamar) || 0);
+  const availabilityPercent = totalRooms
+    ? Math.round(Math.min(100, (availableRooms / totalRooms) * 100))
+    : 0;
   const isFav = FavoriteModule.isFavorite(kos.id);
 
   const safeName = KosUtils.escapeHTML(kos.nama);
@@ -75,19 +80,35 @@ document.addEventListener('DOMContentLoaded', () => {
       <!-- Kolom Kiri: Galeri & Informasi Terstruktur -->
       <div class="detail-main">
         <div class="detail-gallery">
+          <div class="detail-gallery-heading">
+            <div>
+              <span class="detail-gallery-eyebrow">GALERI HUNIAN</span>
+              <strong>Ruang dan fasilitas</strong>
+            </div>
+            <span class="detail-gallery-counter" id="detailGalleryCounter" aria-live="polite">01 <i>/</i> ${String(gallery.length).padStart(2, '0')}</span>
+          </div>
           <div class="detail-gallery-main">
-            <img id="mainGalleryImg" src="${KosUtils.escapeHTML(gallery[0])}" alt="${safeName}">
-            <button type="button" id="detailGalleryZoomBtn" class="detail-gallery-zoom" aria-label="Perbesar pratinjau foto">
+            <img id="mainGalleryImg" src="${KosUtils.escapeHTML(gallery[0])}" alt="${safeName}" decoding="async">
+            <div class="detail-gallery-controls" aria-label="Navigasi galeri">
+              <button type="button" id="detailGalleryPrev" class="detail-gallery-arrow" aria-label="Foto sebelumnya">
+                <i data-lucide="chevron-left" width="19" height="19" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="detailGalleryNext" class="detail-gallery-arrow" aria-label="Foto berikutnya">
+                <i data-lucide="chevron-right" width="19" height="19" aria-hidden="true"></i>
+              </button>
+            </div>
+            <button type="button" id="detailGalleryZoomBtn" class="detail-gallery-zoom" aria-label="Buka galeri layar penuh">
               <i data-lucide="maximize-2" width="14" height="14" aria-hidden="true"></i>
-              <span>Pratinjau (${gallery.length} foto)</span>
+              <span>Lihat semua foto</span>
             </button>
           </div>
-          <div class="detail-gallery-thumbs">
+          <div class="detail-gallery-thumbs" aria-label="Pilih foto galeri">
             ${gallery
               .map(
                 (src, idx) => `
-                  <button type="button" class="detail-thumb ${idx === 0 ? 'active' : ''}" data-thumb-index="${idx}" data-thumb-src="${KosUtils.escapeHTML(src)}" aria-label="Tampilkan foto ${idx + 1}">
-                    <img src="${KosUtils.escapeHTML(src)}" alt="Foto ${safeName} ${idx + 1}">
+                  <button type="button" class="detail-thumb ${idx === 0 ? 'active' : ''}" data-thumb-index="${idx}" data-thumb-src="${KosUtils.escapeHTML(src)}" aria-label="Tampilkan foto ${idx + 1}" aria-current="${idx === 0 ? 'true' : 'false'}">
+                    <img src="${KosUtils.escapeHTML(src)}" alt="" loading="lazy" decoding="async">
+                    <span>${String(idx + 1).padStart(2, '0')}</span>
                   </button>
                 `
               )
@@ -290,6 +311,15 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="booking-period-label">/ bulan</span>
           </div>
 
+          <div class="booking-availability ${isAvailable ? 'is-available' : 'is-full'}">
+            <div class="booking-availability-heading">
+              <span><i data-lucide="bed-double" width="15" height="15" aria-hidden="true"></i>Ketersediaan kamar</span>
+              <strong>${totalRooms ? `${availableRooms} / ${totalRooms}` : 'Belum tersedia'}</strong>
+            </div>
+            ${totalRooms ? `<div class="booking-availability-track" role="progressbar" aria-label="Kamar tersedia" aria-valuemin="0" aria-valuemax="${totalRooms}" aria-valuenow="${availableRooms}"><span style="width:${availabilityPercent}%"></span></div>
+            <p>${isAvailable ? `${availableRooms} kamar masih tersedia` : 'Saat ini seluruh kamar sudah terisi'}</p>` : '<p>Informasi jumlah kamar belum dicantumkan pengelola.</p>'}
+          </div>
+
           <div class="filter-group" style="margin-bottom: 0;">
             <label for="periodeSelect" class="filter-label">Pilih Periode Sewa</label>
             <select id="periodeSelect" class="form-select">
@@ -377,22 +407,35 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeGalleryIndex = 0;
   let galleryDidSwipe = false;
 
+  const galleryCounter = document.getElementById('detailGalleryCounter');
+  const galleryPrev = document.getElementById('detailGalleryPrev');
+  const galleryNext = document.getElementById('detailGalleryNext');
+
   function showGalleryImage(index) {
     if (!gallery.length || !mainImg) return;
     activeGalleryIndex = (index + gallery.length) % gallery.length;
-    mainImg.style.opacity = '0.65';
+    mainImg.classList.add('is-changing');
     mainImg.src = gallery[activeGalleryIndex];
-    requestAnimationFrame(() => { mainImg.style.opacity = '1'; });
-    thumbButtons.forEach((button, idx) => {
-      const active = idx === activeGalleryIndex;
+    const nextImage = new Image();
+    nextImage.onload = () => mainImg.classList.remove('is-changing');
+    nextImage.onerror = () => mainImg.classList.remove('is-changing');
+    nextImage.src = gallery[activeGalleryIndex];
+    thumbButtons.forEach((button) => {
+      const active = Number(button.dataset.thumbIndex) === activeGalleryIndex;
       button.classList.toggle('active', active);
       button.setAttribute('aria-current', active ? 'true' : 'false');
     });
+    if (galleryCounter) {
+      galleryCounter.innerHTML = String(activeGalleryIndex + 1).padStart(2, '0') +
+        ' <i>/</i> ' + String(gallery.length).padStart(2, '0');
+    }
   }
 
   thumbButtons.forEach((button) => {
     button.addEventListener('click', () => showGalleryImage(Number(button.dataset.thumbIndex) || 0));
   });
+  if (galleryPrev) galleryPrev.addEventListener('click', () => showGalleryImage(activeGalleryIndex - 1));
+  if (galleryNext) galleryNext.addEventListener('click', () => showGalleryImage(activeGalleryIndex + 1));
 
   if (galleryMain && gallery.length > 1) {
     let startX = 0;
