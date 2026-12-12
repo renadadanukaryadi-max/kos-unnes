@@ -188,8 +188,11 @@ const KosUtils = {
           }
         });
       },
-      { threshold: 0.14, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.2, rootMargin: '0px 0px -24px 0px' }
     );
+
+    // Progressive enhancement: content hides only after an observer is ready.
+    document.documentElement.classList.add('motion-reveal-ready');
 
     targets.forEach((el) => {
       if (!el.classList.contains('is-visible')) {

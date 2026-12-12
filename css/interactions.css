@@ -245,3 +245,14 @@
 .booking-trend-empty{padding:24px;border:1px dashed var(--border-strong);border-radius:var(--radius-sm);color:var(--text-muted);font-size:.86rem;text-align:center;}
 @media(max-width:560px){.booking-trend-chart{gap:7px;padding-inline:0;}.booking-trend-track{width:min(100%,36px);height:92px;}.booking-trend-column{min-height:148px;gap:6px;}.booking-trend-month{font-size:.7rem;}}
 @media(prefers-reduced-motion:reduce){.booking-trend-bar{transition:none!important;}}
+
+/* Hero entrance is a single short sequence that clarifies hierarchy. */
+@keyframes heroContentEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .hero .hero-pill{animation:heroContentEnter 420ms var(--ease-out) both;}
+ .hero .hero-title{animation:heroContentEnter 560ms var(--ease-out) 70ms both;}
+ .hero .hero-subtitle{animation:heroContentEnter 560ms var(--ease-out) 140ms both;}
+ .hero .hero-search-card{animation:heroContentEnter 560ms var(--ease-out) 210ms both;}
+ .hero .hero-kos-counter{animation:heroContentEnter 480ms var(--ease-out) 280ms both;}
+}
+.price-range-control input[type=range]:focus{z-index:3;}
