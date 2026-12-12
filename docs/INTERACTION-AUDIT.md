@@ -86,4 +86,7 @@ The active system uses deep teal (#062738), mineral teal (#00484F), controlled l
 - CSS brace-balance checks passed for the global token sheet, shared interaction layer, components, pages, navbar and admin styles.
 - Legacy pink/violet and lilac combinations were removed from the active shared theme and relevant component declarations.
 - Source checks confirm the fresh-stock/price booking guard, real unread-counter names, and chart aggregation from valid booking timestamps.
+- Stage 3 JavaScript syntax checks (`js/main.js`, `js/pages/cari-kos.js`) and Stage 4 navigation syntax check (`js/modules/navbar.js`): passed.
+- CSS brace-balance checks across nine stylesheets (`style.css`, `components.css`, `pages.css`, `navbar.css`, `admin.css`, `chat.css`, `interactions.css`, `responsive.css`, and `experience.css`): passed.
+- Responsive source checks confirm mobile nav state/ARIA synchronization, Escape/outside-click/desktop-resize dismissal, safe-area padding, coarse-pointer hover suppression, and reduced-motion overrides.
 - Browser interaction testing at desktop/tablet/mobile widths, console checks, and full student/admin/owner regression testing have not been performed in this environment. Do not treat the work as production-ready until those tests are completed.
