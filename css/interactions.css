@@ -551,12 +551,11 @@ h1, h2, h3, h4, h5, h6 {
   padding: 7px 8px;
   color: #FFFFFF;
   border-top: 1px solid rgba(255,255,255,.16);
-  transition: background-color var(--dur-ui) var(--ease-out), padding var(--dur-ui) var(--ease-out);
+  transition: background-color var(--dur-ui) var(--ease-out);
 }
 .hero-area-row:hover,
 .hero-area-row:focus-visible {
   color: #FFFFFF;
-  padding-left: 13px;
   background: rgba(255,255,255,.07);
 }
 .hero-area-index {
@@ -1069,5 +1068,4 @@ h1, h2, h3, h4, h5, h6 {
   .kos-compare-dialog {
     transition: none !important;
   }
-  .hero-area-row:hover { padding-left: 8px; }
 }
