@@ -1,71 +1,87 @@
 /* ==========================================================================
    KosUNNES — Design System & Global Tokens
-   Palette: #EFF0F0, #EEDD55, #E9AD17, #095BAF, #062A78, #000741
+   Palette: deep teal #062738, mineral teal #00484F, lime #DDFF00, and sage neutrals
    ========================================================================== */
 
 :root {
-  /* Core Palette Tokens */
-  --neutral-light: #EFF0F0;
-  --yellow: #EEDD55;
-  --gold: #E9AD17;
-  --blue: #095BAF;
-  --deep-blue: #062A78;
-  --navy: #000741;
+  /* KosUNNES brand: deep teal, mineral green and a precise lime accent */
+  --palette-deep: #062738;
+  --palette-teal: #00484F;
+  --palette-teal-bright: #00636A;
+  --palette-lime: #DDFF00;
+  --palette-sage: #E7EEE5;
+  --palette-paper: #F7F8F4;
+  --palette-white: #FFFFFF;
 
-  /* 5 Official Palette Gradients */
-  --grad-soft-gold: linear-gradient(135deg, #EFF0F0 0%, #EEDD55 100%);
-  --grad-gold: linear-gradient(135deg, #EEDD55 0%, #E9AD17 100%);
-  --grad-yellow-blue: linear-gradient(135deg, #EEDD55 0%, #095BAF 100%);
-  --grad-tri: linear-gradient(135deg, #EEDD55 0%, #095BAF 52%, #062A78 100%);
-  --grad-navy: linear-gradient(135deg, #062A78 0%, #000741 100%);
+  /* Cohesive gradients: no pink or violet in the product UI */
+  --gradient-1: linear-gradient(135deg, #F7F8F4 0%, #E7EEE5 100%);
+  --gradient-2: linear-gradient(135deg, #DDFF00 0%, #B6CF28 100%);
+  --gradient-3: linear-gradient(135deg, #00636A 0%, #00484F 100%);
+  --gradient-4: linear-gradient(135deg, #00636A 0%, #00484F 56%, #062738 100%);
+  --gradient-5: linear-gradient(180deg, #F1F5ED 0%, #DDE8DC 100%);
+  --gradient-6: linear-gradient(135deg, #00484F 0%, #062738 100%);
 
-  /* Semantic Aliases */
-  --primary-dark: #000741;
-  --primary: #095BAF;
-  --primary-hover: #062A78;
-  --primary-light: #EEDD55;
-  --primary-soft: #e6effa;
-  --primary-tint: #f3f7fc;
+  /* Backward-compatible names used across the existing codebase */
+  --neutral-light: #EEF1EA;
+  --yellow: var(--palette-lime);
+  --gold: #A6BF39;
+  --blue: var(--palette-teal);
+  --deep-blue: var(--palette-deep);
+  --navy: var(--palette-deep);
 
-  --accent: #E9AD17;
-  --accent-hover: #d49a0c;
-  --accent-soft: #fcf6cc;
-  --accent-orange: #c98604;
+  --grad-soft-gold: var(--gradient-1);
+  --grad-gold: var(--gradient-2);
+  --grad-yellow-blue: var(--gradient-3);
+  --grad-tri: var(--gradient-4);
+  --grad-navy: var(--gradient-6);
 
-  --bg-body: #F5F6F7;
-  --bg-surface: #FFFFFF;
-  --bg-muted: #EFF0F0;
+  /* Semantic aliases */
+  --primary-dark: var(--palette-deep);
+  --primary: var(--palette-teal);
+  --primary-hover: #00383D;
+  --primary-light: #E3ECE5;
+  --primary-soft: #E7EEE8;
+  --primary-tint: #F1F5F0;
 
-  --text-main: #000741;
-  --text-secondary: #334155;
-  --text-muted: #5b677a;
+  --accent: var(--palette-lime);
+  --accent-hover: #C3DB00;
+  --accent-soft: #EFF5D8;
+  --accent-orange: #899F24;
 
-  --border-color: rgba(6, 42, 120, 0.11);
-  --border-strong: rgba(6, 42, 120, 0.22);
+  --bg-body: var(--palette-paper);
+  --bg-surface: var(--palette-white);
+  --bg-muted: #EDF1EA;
 
-  --danger: #dc2626;
-  --danger-soft: #fee2e2;
-  --info: #095BAF;
-  --info-soft: #e6effa;
-  --success: #0f766e;
-  --success-soft: #ccfbf1;
+  --text-main: var(--palette-deep);
+  --text-secondary: #405A5A;
+  --text-muted: #71817C;
+
+  --border-color: rgba(0, 72, 79, 0.14);
+  --border-strong: rgba(0, 72, 79, 0.28);
+
+  --danger: #B34045;
+  --danger-soft: #F9E9E7;
+  --info: var(--palette-teal);
+  --info-soft: #E4EFED;
+  --success: #1C7156;
+  --success-soft: #E1F0E7;
 
   /* Typography */
-  --font-heading: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 
-  /* Radius & Elevation */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
+  /* Shape language: architectural, restrained and consistent */
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 3px rgba(0, 7, 65, 0.06), 0 1px 2px rgba(0, 7, 65, 0.04);
-  --shadow-md: 0 6px 18px rgba(0, 7, 65, 0.08), 0 2px 6px rgba(0, 7, 65, 0.04);
-  --shadow-lg: 0 16px 36px rgba(0, 7, 65, 0.12), 0 4px 12px rgba(0, 7, 65, 0.05);
+  --shadow-sm: 0 1px 3px rgba(6, 39, 56, 0.05);
+  --shadow-md: 0 8px 22px rgba(6, 39, 56, 0.08);
+  --shadow-lg: 0 18px 42px rgba(6, 39, 56, 0.12);
 
-  /* Motion Tokens (animation-systems) */
+  /* Motion tokens */
   --dur-micro: 160ms;
   --dur-ui: 220ms;
   --dur-small: 280ms;
@@ -203,30 +219,42 @@ ul, ol {
 }
 
 /* Scroll Reveal & Motion Primitives */
+.reveal-on-scroll,
+.reveal-stagger > * {
+  opacity: 1;
+  transform: none;
+}
+
 .reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(var(--offset-md));
   transition: opacity var(--dur-section) var(--ease-out),
     transform var(--dur-section) var(--ease-out);
+}
+
+.reveal-stagger > * {
+  transition: opacity var(--dur-section) var(--ease-out),
+    transform var(--dur-section) var(--ease-out);
+}
+
+html.motion-reveal-ready .reveal-on-scroll:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(var(--offset-md));
   will-change: opacity, transform;
+}
+
+html.motion-reveal-ready .reveal-stagger:not(.is-visible) > * {
+  opacity: 0;
+  transform: translateY(var(--offset-sm));
 }
 
 .reveal-on-scroll.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   will-change: auto;
-}
-
-.reveal-stagger > * {
-  opacity: 0;
-  transform: translateY(var(--offset-sm));
-  transition: opacity var(--dur-section) var(--ease-out),
-    transform var(--dur-section) var(--ease-out);
 }
 
 .reveal-stagger.is-visible > * {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 .reveal-stagger.is-visible > *:nth-child(1) { transition-delay: 40ms; }

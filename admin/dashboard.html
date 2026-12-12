@@ -8,10 +8,12 @@
   <link rel="icon" type="image/svg+xml" href="../assets/images/logo/logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/interactions.css">
+  <link rel="stylesheet" href="../css/experience.css">
 </head>
 <body>
   <div class="admin-layout">
@@ -31,6 +33,16 @@
       </div>
 
       <section class="stats-grid" id="adminStatsGrid"></section>
+
+      <section class="admin-card booking-trend-card" aria-labelledby="bookingTrendTitle">
+        <div class="admin-card-header">
+          <div>
+            <h2 id="bookingTrendTitle">Tren Pemesanan</h2>
+            <p class="booking-trend-description">Jumlah pesanan berdasarkan tanggal pencatatan enam bulan terakhir.</p>
+          </div>
+        </div>
+        <div id="bookingTrendChart" aria-live="polite"></div>
+      </section>
 
       <section class="admin-card">
         <div class="admin-card-header">
@@ -89,6 +101,8 @@
   <script src="../js/modules/booking.js"></script>
   <script src="../js/modules/navbar.js"></script>
   <script src="../js/main.js"></script>
+  <script src="../js/modules/interactions.js"></script>
+  <script src="../js/modules/experience-motion.js"></script>
   <script src="../js/admin/dashboard.js"></script>
 </body>
 </html>

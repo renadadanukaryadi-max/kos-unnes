@@ -91,11 +91,12 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       compareSection.style.display = 'none';
     } else {
-      grid.innerHTML = favKosList.map((k) => KosUtils.renderKosCard(k)).join('');
+      grid.innerHTML = favKosList.map((k) => KosUtils.renderKosCard(k, { enableDiscoveryActions: true })).join('');
       renderCompareTable(favKosList);
     }
 
     KosUtils.refreshIcons();
+    KosUtils.updateGlobalCompareUI();
   }
 
   grid.addEventListener('click', (e) => {

@@ -8,67 +8,116 @@
   <link rel="icon" type="image/svg+xml" href="assets/images/logo/logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/navbar.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/interactions.css">
+  <link rel="stylesheet" href="css/experience.css">
 </head>
 <body>
   <div id="app-navbar"></div>
 
   <main>
-    <!-- Banner Utama -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-inner">
-          <h1 class="hero-title">Temukan Kos Nyaman Kamu Dekat UNNES</h1>
-          <p class="hero-subtitle">
-            Bandingkan harga sewa bulanan, jarak menuju gerbang kampus, fasilitas kamar, hingga simulasi pemesanan kos di kawasan Gunungpati, Semarang.
-          </p>
+    <!-- KosUNNES discovery hero -->
+    <section class="hero hero-discovery">
+      <div class="hero-container container">
+        <div class="hero-layout">
+          <div class="hero-copy">
+            <p class="hero-kicker"><span class="hero-kicker-mark"></span> KOS DI SEKITAR UNNES <span class="hero-kicker-separator">·</span> GUNUNGPATI</p>
+            <h1 class="hero-title">Cari tempat tinggal yang <span>pas buat hidupmu.</span></h1>
+            <p class="hero-subtitle">
+              Bandingkan kos berdasarkan jarak kampus, harga, fasilitas, dan ketersediaan kamar. Semua yang perlu kamu tahu sebelum memilih.
+            </p>
+            <div class="hero-proofline">
+              <span class="hero-proof-dot" aria-hidden="true"></span>
+              <strong id="homeKosCounter" aria-live="polite">Memuat katalog kos...</strong>
+              <span class="hero-proof-divider" aria-hidden="true"></span>
+              <span>Data kawasan Gunungpati</span>
+            </div>
+          </div>
 
-          <!-- Kolom Pencarian -->
-          <div class="hero-search-card">
-            <form id="heroSearchForm" class="hero-search-form">
-              <div class="search-input-wrap">
-                <i data-lucide="search" aria-hidden="true"></i>
-                <input
-                  type="text"
-                  id="heroQuery"
-                  class="form-control"
-                  placeholder="Cari nama kos atau wilayah (mis. Sekaran, Banaran)..."
-                >
+          <aside class="hero-area-panel" aria-labelledby="heroAreaTitle">
+            <div class="hero-area-panel-heading">
+              <div>
+                <span class="hero-area-panel-kicker">PILIH LINGKUNGAN</span>
+                <h2 id="heroAreaTitle">Dekatnya ke mana?</h2>
+              </div>
+              <span class="hero-area-panel-index">01 / AREA</span>
+            </div>
+
+            <div class="hero-area-explorer">
+              <div id="wilayahGrid" class="hero-area-tabs" role="tablist" aria-label="Pilih kawasan di sekitar UNNES">
+                <button type="button" class="hero-area-tab is-active" id="heroAreaTab-sekaran" role="tab" aria-selected="true" aria-controls="heroAreaDetail" tabindex="0" data-area-id="sekaran">
+                  Sekaran <span>01</span>
+                </button>
               </div>
 
-              <select id="heroTipe" class="form-select" aria-label="Tipe Kos">
-                <option value="">Semua Tipe Kos</option>
-                <option value="Putra">Kos Putra</option>
-                <option value="Putri">Kos Putri</option>
-                <option value="Campur">Kos Campur</option>
-              </select>
-
-              <select id="heroMaxHarga" class="form-select" aria-label="Batas Harga">
-                <option value="">Semua Harga</option>
-                <option value="700000">Maks. Rp700.000/bln</option>
-                <option value="850000">Maks. Rp850.000/bln</option>
-                <option value="1000000">Maks. Rp1.000.000/bln</option>
-              </select>
-
-              <button type="submit" class="btn btn-accent btn-lg">
-                <i data-lucide="search" width="18" height="18" aria-hidden="true"></i>
-                Cari Kos
-              </button>
-            </form>
-
-            <div class="hero-quick-filters">
-              <span>Pencarian cepat:</span>
-              <a href="cari-kos.html?lokasi=Sekaran" class="quick-chip">Sekaran</a>
-              <a href="cari-kos.html?lokasi=Banaran" class="quick-chip">Banaran</a>
-              <a href="cari-kos.html?tipe=Putri" class="quick-chip">Kos Putri</a>
-              <a href="cari-kos.html?tipe=Putra" class="quick-chip">Kos Putra</a>
-              <a href="cari-kos.html?maxHarga=700000" class="quick-chip">Di bawah Rp700rb</a>
+              <div id="heroAreaDetail" class="hero-area-detail" role="tabpanel" aria-labelledby="heroAreaTab-sekaran" aria-live="polite">
+                <div class="hero-area-detail-top">
+                  <span class="hero-area-detail-label">KAWASAN PILIHAN</span>
+                  <span class="hero-area-detail-count"><strong id="heroAreaKosCount">—</strong> kos terdata</span>
+                </div>
+                <h3 id="heroAreaName">Sekaran</h3>
+                <p id="heroAreaDescription">Pusat kawasan kampus utama UNNES, akses jalan kaki ke gerbang kampus.</p>
+                <div class="hero-area-facts">
+                  <div><span>GERBANG</span><strong id="heroAreaGate">Gerbang Utama &amp; FIP/FBS</strong></div>
+                  <div><span>WAKTU TEMPUH</span><strong id="heroAreaTime">3–8 menit jalan kaki</strong></div>
+                  <div><span>SEWA PER BULAN</span><strong id="heroAreaPrice">Rp700.000–Rp800.000</strong></div>
+                </div>
+                <a id="heroAreaSearchLink" class="hero-area-cta" href="cari-kos.html?lokasi=Sekaran">
+                  Lihat kos di Sekaran
+                  <i data-lucide="arrow-up-right" width="17" height="17" aria-hidden="true"></i>
+                </a>
+              </div>
             </div>
+          </aside>
+        </div>
+
+        <div class="hero-search-card">
+          <div class="hero-search-heading">
+            <span class="hero-search-icon"><i data-lucide="sliders-horizontal" width="19" height="19" aria-hidden="true"></i></span>
+            <div>
+              <strong>Temukan kos yang cocok</strong>
+              <p>Atur pencarianmu dalam satu langkah.</p>
+            </div>
+          </div>
+          <form id="heroSearchForm" class="hero-search-form">
+            <div class="search-input-wrap">
+              <i data-lucide="search" aria-hidden="true"></i>
+              <input
+                type="text"
+                id="heroQuery"
+                class="form-control"
+                placeholder="Nama kos atau kawasan..."
+                autocomplete="off"
+                aria-label="Cari nama kos atau kawasan"
+              >
+            </div>
+            <select id="heroTipe" class="form-select" aria-label="Tipe Kos">
+              <option value="">Semua tipe</option>
+              <option value="Putra">Kos Putra</option>
+              <option value="Putri">Kos Putri</option>
+              <option value="Campur">Kos Campur</option>
+            </select>
+            <select id="heroMaxHarga" class="form-select" aria-label="Batas Harga">
+              <option value="">Semua anggaran</option>
+              <option value="700000">Hingga Rp700 ribu</option>
+              <option value="850000">Hingga Rp850 ribu</option>
+              <option value="1000000">Hingga Rp1 juta</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-lg">
+              Cari kos <i data-lucide="arrow-right" width="17" height="17" aria-hidden="true"></i>
+            </button>
+          </form>
+          <div class="hero-quick-filters">
+            <span>Coba cari</span>
+            <a href="cari-kos.html?lokasi=Sekaran" class="quick-chip">Sekaran</a>
+            <a href="cari-kos.html?lokasi=Banaran" class="quick-chip">Banaran</a>
+            <a href="cari-kos.html?tipe=Putri" class="quick-chip">Kos putri</a>
+            <a href="cari-kos.html?maxHarga=700000" class="quick-chip">Di bawah Rp700rb</a>
           </div>
         </div>
       </div>
@@ -87,21 +136,16 @@
           </a>
         </div>
 
-        <div id="topAdsGrid" class="kos-grid reveal-stagger"></div>
-      </div>
-    </section>
-
-    <!-- Kategori Kos Berdasarkan Wilayah -->
-    <section class="section reveal-on-scroll" style="padding-top: 12px;">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Jelajahi Berdasarkan Wilayah</h2>
-            <p class="section-subtitle">Fokus area Gunungpati dan sekitar kampus Universitas Negeri Semarang.</p>
-          </div>
+        <div id="topAdsGrid" class="kos-grid top-ads-carousel reveal-stagger" aria-label="Kos pilihan Top 3"></div>
+        <div class="top-ads-carousel-controls" id="topAdsCarouselControls" hidden>
+          <button type="button" id="topAdsPrev" class="top-ads-carousel-btn" aria-label="Kos sebelumnya" disabled>
+            <i data-lucide="chevron-left" width="18" height="18" aria-hidden="true"></i>
+          </button>
+          <span class="top-ads-carousel-hint">Geser untuk melihat pilihan lainnya</span>
+          <button type="button" id="topAdsNext" class="top-ads-carousel-btn" aria-label="Kos berikutnya">
+            <i data-lucide="chevron-right" width="18" height="18" aria-hidden="true"></i>
+          </button>
         </div>
-
-        <div id="wilayahGrid" class="wilayah-grid reveal-stagger"></div>
       </div>
     </section>
 
@@ -160,6 +204,8 @@
   <script src="js/modules/favorite.js"></script>
   <script src="js/modules/navbar.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/modules/interactions.js"></script>
+  <script src="js/modules/experience-motion.js"></script>
   <script src="js/pages/home.js"></script>
 </body>
 </html>

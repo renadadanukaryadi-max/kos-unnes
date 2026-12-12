@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputEl = document.getElementById('chatInput');
   const sendBtn = document.getElementById('chatSendBtn');
   const charCount = document.getElementById('chatCharCount');
+  const messageSearchInput = document.getElementById('chatMessageSearch');
   const waFallbackBtn = document.getElementById('chatWaFallbackBtn');
 
   const thread = ChatModule.getOrCreateThread(currentUser, kosParam);
@@ -94,11 +95,22 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderMessages(smoothScroll = false) {
     if (!thread) return;
     const latestThread = ChatModule.getThreadById(thread.id) || thread;
-    const msgs = ChatModule.getMessages(thread.id, currentUser);
-    const hasUserMessages = msgs.some((m) => m.senderRole !== 'system');
+    const allMessages = ChatModule.getMessages(thread.id, currentUser);
+    const query = (messageSearchInput?.value || '').trim().toLocaleLowerCase('id-ID');
+    const msgs = query
+      ? allMessages.filter((message) => String(message.text || '').toLocaleLowerCase('id-ID').includes(query))
+      : allMessages;
+    const hasUserMessages = allMessages.some((message) => message.senderRole !== 'system');
 
-    if (msgs.length === 0 || !hasUserMessages) {
-      const systemHtml = msgs
+    if (query && msgs.length === 0) {
+      messagesEl.innerHTML = '<div class="chat-search-empty"><strong>Pesan tidak ditemukan</strong><span>Coba kata kunci lain atau hapus pencarian.</span></div>';
+      ChatModule.markRead(thread.id, 'student');
+      ChatModule.updateBadges();
+      return;
+    }
+
+    if (!query && (allMessages.length === 0 || !hasUserMessages)) {
+      const systemHtml = allMessages
         .map(
           (m) => `
           <div class="chat-bubble-row system">
@@ -154,12 +166,12 @@ document.addEventListener('DOMContentLoaded', () => {
             ? 'Anda'
             : `${KosUtils.escapeHTML(m.senderNama || 'Admin')} (Admin)`;
 
-        const isLastMsg = idx === msgs.length - 1;
+        const isLastMsg = m.id === allMessages[allMessages.length - 1]?.id;
         const statusHtml =
           m.senderRole === 'student' && isLastMsg
             ? latestThread.unreadAdmin === 0
-              ? '<span class="chat-status-read">&middot; Dibaca</span>'
-              : '<span>&middot; Terkirim</span>'
+              ? '<span class="chat-status-read">&middot; Dibuka Admin</span>'
+              : '<span>&middot; Tersimpan di perangkat ini</span>'
             : '';
 
         return `
@@ -204,6 +216,8 @@ document.addEventListener('DOMContentLoaded', () => {
     inputEl.focus();
   });
 
+  if (messageSearchInput) messageSearchInput.addEventListener('input', () => renderMessages());
+
   inputEl.addEventListener('input', updateComposerState);
   inputEl.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -224,13 +238,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-
-  // Polling cadangan ringan tiap 4 detik saat tab aktif
-  setInterval(() => {
-    if (!document.hidden) {
-      renderMessages();
-    }
-  }, 4000);
 
   updateComposerState();
   renderMessages();

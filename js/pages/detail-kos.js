@@ -32,6 +32,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const tipeBadge = KosUtils.getTipeBadgeClass(kos.tipe);
   const statusBadge = KosUtils.getStatusBadgeClass(kos.statusKamar);
   const isAvailable = kos.kamarTersedia > 0;
+  const availableRooms = Math.max(0, Number(kos.kamarTersedia) || 0);
+  const totalRooms = Math.max(availableRooms, Number(kos.totalKamar) || 0);
+  const availabilityPercent = totalRooms
+    ? Math.round(Math.min(100, (availableRooms / totalRooms) * 100))
+    : 0;
   const isFav = FavoriteModule.isFavorite(kos.id);
 
   const safeName = KosUtils.escapeHTML(kos.nama);
@@ -61,25 +66,49 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const initialReviews = DetailModule.getReviews(kos.id);
+  const recommendedKos = AppStorage.getKosList()
+    .filter((item) => item.id !== kos.id)
+    .sort((a, b) =>
+      Number(b.lokasi === kos.lokasi) - Number(a.lokasi === kos.lokasi) ||
+      Number(b.tipe === kos.tipe) - Number(a.tipe === kos.tipe) ||
+      (Number(a.harga) || 0) - (Number(b.harga) || 0)
+    )
+    .slice(0, 3);
 
   container.innerHTML = `
     <div class="detail-layout">
       <!-- Kolom Kiri: Galeri & Informasi Terstruktur -->
       <div class="detail-main">
         <div class="detail-gallery">
+          <div class="detail-gallery-heading">
+            <div>
+              <span class="detail-gallery-eyebrow">GALERI HUNIAN</span>
+              <strong>Ruang dan fasilitas</strong>
+            </div>
+            <span class="detail-gallery-counter" id="detailGalleryCounter" aria-live="polite">01 <i>/</i> ${String(gallery.length).padStart(2, '0')}</span>
+          </div>
           <div class="detail-gallery-main">
-            <img id="mainGalleryImg" src="${KosUtils.escapeHTML(gallery[0])}" alt="${safeName}">
-            <button type="button" id="detailGalleryZoomBtn" class="detail-gallery-zoom" aria-label="Perbesar pratinjau foto">
+            <img id="mainGalleryImg" src="${KosUtils.escapeHTML(gallery[0])}" alt="${safeName}" decoding="async">
+            <div class="detail-gallery-controls" aria-label="Navigasi galeri">
+              <button type="button" id="detailGalleryPrev" class="detail-gallery-arrow" aria-label="Foto sebelumnya">
+                <i data-lucide="chevron-left" width="19" height="19" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="detailGalleryNext" class="detail-gallery-arrow" aria-label="Foto berikutnya">
+                <i data-lucide="chevron-right" width="19" height="19" aria-hidden="true"></i>
+              </button>
+            </div>
+            <button type="button" id="detailGalleryZoomBtn" class="detail-gallery-zoom" aria-label="Buka galeri layar penuh">
               <i data-lucide="maximize-2" width="14" height="14" aria-hidden="true"></i>
-              <span>Pratinjau (${gallery.length} foto)</span>
+              <span>Lihat semua foto</span>
             </button>
           </div>
-          <div class="detail-gallery-thumbs">
+          <div class="detail-gallery-thumbs" aria-label="Pilih foto galeri">
             ${gallery
               .map(
                 (src, idx) => `
-                  <button type="button" class="detail-thumb ${idx === 0 ? 'active' : ''}" data-thumb-index="${idx}" data-thumb-src="${KosUtils.escapeHTML(src)}" aria-label="Tampilkan foto ${idx + 1}">
-                    <img src="${KosUtils.escapeHTML(src)}" alt="Foto ${safeName} ${idx + 1}">
+                  <button type="button" class="detail-thumb ${idx === 0 ? 'active' : ''}" data-thumb-index="${idx}" data-thumb-src="${KosUtils.escapeHTML(src)}" aria-label="Tampilkan foto ${idx + 1}" aria-current="${idx === 0 ? 'true' : 'false'}">
+                    <img src="${KosUtils.escapeHTML(src)}" alt="" loading="lazy" decoding="async">
+                    <span>${String(idx + 1).padStart(2, '0')}</span>
                   </button>
                 `
               )
@@ -195,16 +224,23 @@ document.addEventListener('DOMContentLoaded', () => {
           </section>
 
           <section class="detail-section">
-            <h2 class="detail-card-title">Peraturan &amp; Jam Akses</h2>
-            <ul class="detail-rules-list">
-              ${(kos.peraturan || ['Menjaga kebersihan dan ketertiban bersama.'])
-                .map((rule) => `<li><i data-lucide="alert-circle" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(rule)}</li>`)
-                .join('')}
-            </ul>
-            <div class="access-hours-box">
-              <i data-lucide="clock" width="18" height="18" aria-hidden="true"></i>
-              <div><strong>Jam Akses:</strong> ${KosUtils.escapeHTML(kos.jamAkses || '24 Jam')}</div>
-            </div>
+            <details class="detail-accordion" open>
+              <summary>
+                <span>Peraturan &amp; Jam Akses</span>
+                <i data-lucide="chevron-down" width="18" height="18" aria-hidden="true"></i>
+              </summary>
+              <div class="detail-accordion-body">
+                <ul class="detail-rules-list">
+                  ${(kos.peraturan || ['Menjaga kebersihan dan ketertiban bersama.'])
+                    .map((rule) => `<li><i data-lucide="alert-circle" width="16" height="16" aria-hidden="true"></i> ${KosUtils.escapeHTML(rule)}</li>`)
+                    .join('')}
+                </ul>
+                <div class="access-hours-box">
+                  <i data-lucide="clock" width="18" height="18" aria-hidden="true"></i>
+                  <div><strong>Jam Akses:</strong> ${KosUtils.escapeHTML(kos.jamAkses || '24 Jam')}</div>
+                </div>
+              </div>
+            </details>
           </section>
 
           <section class="detail-section">
@@ -275,6 +311,15 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="booking-period-label">/ bulan</span>
           </div>
 
+          <div class="booking-availability ${isAvailable ? 'is-available' : 'is-full'}">
+            <div class="booking-availability-heading">
+              <span><i data-lucide="bed-double" width="15" height="15" aria-hidden="true"></i>Ketersediaan kamar</span>
+              <strong>${totalRooms ? `${availableRooms} / ${totalRooms}` : 'Belum tersedia'}</strong>
+            </div>
+            ${totalRooms ? `<div class="booking-availability-track" role="progressbar" aria-label="Kamar tersedia" aria-valuemin="0" aria-valuemax="${totalRooms}" aria-valuenow="${availableRooms}"><span style="width:${availabilityPercent}%"></span></div>
+            <p>${isAvailable ? `${availableRooms} kamar masih tersedia` : 'Saat ini seluruh kamar sudah terisi'}</p>` : '<p>Informasi jumlah kamar belum dicantumkan pengelola.</p>'}
+          </div>
+
           <div class="filter-group" style="margin-bottom: 0;">
             <label for="periodeSelect" class="filter-label">Pilih Periode Sewa</label>
             <select id="periodeSelect" class="form-select">
@@ -323,6 +368,16 @@ document.addEventListener('DOMContentLoaded', () => {
       </aside>
     </div>
 
+    ${recommendedKos.length ? `
+      <section class="detail-recommendations">
+        <div class="section-header">
+          <div><h2 class="section-title">Kos Lain yang Mungkin Cocok</h2><p class="section-subtitle">Pilihan dari data kos yang tersedia di sekitar UNNES.</p></div>
+          <a href="cari-kos.html" class="btn btn-outline-primary btn-sm">Lihat semua kos</a>
+        </div>
+        <div id="detailRecommendationsGrid" class="kos-grid">${recommendedKos.map((item) => KosUtils.renderKosCard(item, { enableDiscoveryActions: true })).join('')}</div>
+      </section>
+    ` : ''}
+
     <!-- Sticky Mobile CTA Bar -->
     <div class="mobile-sticky-booking">
       <div>
@@ -344,29 +399,70 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
   `;
 
-  // Interaksi Galeri Thumbnail + Pratinjau Lightbox
+  // Interaksi galeri: thumbnail, keyboard native, lightbox, dan swipe di layar sentuh.
   const mainImg = document.getElementById('mainGalleryImg');
   const zoomBtn = document.getElementById('detailGalleryZoomBtn');
+  const galleryMain = document.querySelector('.detail-gallery-main');
+  const thumbButtons = Array.from(document.querySelectorAll('.detail-thumb'));
   let activeGalleryIndex = 0;
+  let galleryDidSwipe = false;
 
-  document.querySelectorAll('.detail-thumb').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextSrc = btn.getAttribute('data-thumb-src');
-      activeGalleryIndex = Number(btn.getAttribute('data-thumb-index')) || 0;
-      if (mainImg && nextSrc) {
-        mainImg.style.opacity = '0.65';
-        mainImg.src = nextSrc;
-        requestAnimationFrame(() => {
-          mainImg.style.opacity = '1';
-        });
-      }
-      document.querySelectorAll('.detail-thumb').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+  const galleryCounter = document.getElementById('detailGalleryCounter');
+  const galleryPrev = document.getElementById('detailGalleryPrev');
+  const galleryNext = document.getElementById('detailGalleryNext');
+
+  function showGalleryImage(index) {
+    if (!gallery.length || !mainImg) return;
+    activeGalleryIndex = (index + gallery.length) % gallery.length;
+    mainImg.classList.add('is-changing');
+    mainImg.src = gallery[activeGalleryIndex];
+    const nextImage = new Image();
+    nextImage.onload = () => mainImg.classList.remove('is-changing');
+    nextImage.onerror = () => mainImg.classList.remove('is-changing');
+    nextImage.src = gallery[activeGalleryIndex];
+    thumbButtons.forEach((button) => {
+      const active = Number(button.dataset.thumbIndex) === activeGalleryIndex;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-current', active ? 'true' : 'false');
     });
+    if (galleryCounter) {
+      galleryCounter.innerHTML = String(activeGalleryIndex + 1).padStart(2, '0') +
+        ' <i>/</i> ' + String(gallery.length).padStart(2, '0');
+    }
+  }
+
+  thumbButtons.forEach((button) => {
+    button.addEventListener('click', () => showGalleryImage(Number(button.dataset.thumbIndex) || 0));
   });
+  if (galleryPrev) galleryPrev.addEventListener('click', () => showGalleryImage(activeGalleryIndex - 1));
+  if (galleryNext) galleryNext.addEventListener('click', () => showGalleryImage(activeGalleryIndex + 1));
+
+  if (galleryMain && gallery.length > 1) {
+    let startX = 0;
+    let startY = 0;
+    galleryMain.addEventListener('touchstart', (event) => {
+      const touch = event.changedTouches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+      galleryDidSwipe = false;
+    }, { passive: true });
+    galleryMain.addEventListener('touchend', (event) => {
+      const touch = event.changedTouches[0];
+      const deltaX = touch.clientX - startX;
+      const deltaY = touch.clientY - startY;
+      if (Math.abs(deltaX) > 42 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+        galleryDidSwipe = true;
+        showGalleryImage(activeGalleryIndex + (deltaX < 0 ? 1 : -1));
+        window.setTimeout(() => { galleryDidSwipe = false; }, 350);
+      }
+    }, { passive: true });
+  }
 
   if (mainImg) {
-    mainImg.addEventListener('click', () => KosUtils.openLightbox(gallery, activeGalleryIndex, kos.nama));
+    mainImg.addEventListener('click', () => {
+      if (galleryDidSwipe) return;
+      KosUtils.openLightbox(gallery, activeGalleryIndex, kos.nama);
+    });
   }
   if (zoomBtn) {
     zoomBtn.addEventListener('click', () => KosUtils.openLightbox(gallery, activeGalleryIndex, kos.nama));
@@ -455,6 +551,9 @@ document.addEventListener('DOMContentLoaded', () => {
       KosUtils.showToast('Ulasan Anda berhasil ditambahkan.');
     });
   }
+
+  const recommendationGrid = document.getElementById('detailRecommendationsGrid');
+  if (recommendationGrid) KosUtils.bindFavoriteButtons(recommendationGrid);
 
   KosUtils.refreshIcons();
 });

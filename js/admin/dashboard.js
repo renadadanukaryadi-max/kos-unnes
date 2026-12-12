@@ -9,6 +9,54 @@ document.addEventListener('DOMContentLoaded', () => {
   const statsGrid = document.getElementById('adminStatsGrid');
   const recentBookingsBody = document.getElementById('recentBookingsBody');
   const overviewKosBody = document.getElementById('overviewKosBody');
+  const bookingTrendChart = document.getElementById('bookingTrendChart');
+
+  function renderBookingTrend(bookings) {
+    if (!bookingTrendChart) return;
+
+    const validDates = bookings
+      .filter((booking) => booking && booking.createdAt)
+      .map((booking) => new Date(booking.createdAt))
+      .filter((date) => Number.isFinite(date.getTime()));
+
+    if (validDates.length === 0) {
+      bookingTrendChart.innerHTML =
+        '<div class="booking-trend-empty">Belum ada pesanan dengan tanggal pencatatan yang valid untuk ditampilkan.</div>';
+      return;
+    }
+
+    const today = new Date();
+    const months = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(today.getFullYear(), today.getMonth() - (5 - index), 1);
+      const key = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+      return {
+        key,
+        label: date.toLocaleDateString('id-ID', { month: 'short' }),
+        count: 0
+      };
+    });
+    const monthMap = new Map(months.map((month) => [month.key, month]));
+
+    validDates.forEach((date) => {
+      const key = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+      const bucket = monthMap.get(key);
+      if (bucket) bucket.count += 1;
+    });
+
+    const maxCount = Math.max(1, ...months.map((month) => month.count));
+    bookingTrendChart.innerHTML =
+      '<div class="booking-trend-chart" role="group" aria-label="Tren jumlah pemesanan enam bulan terakhir">' +
+      months.map((month) => {
+        const height = month.count ? Math.max(8, (month.count / maxCount) * 100) : 0;
+        const detail = month.count + ' pesanan pada ' + month.label;
+        return '<div class="booking-trend-column" title="' + KosUtils.escapeHTML(detail) + '" aria-label="' + KosUtils.escapeHTML(detail) + '">' +
+          '<span class="booking-trend-count">' + month.count + '</span>' +
+          '<div class="booking-trend-track"><span class="booking-trend-bar" style="height:' + height + '%"></span></div>' +
+          '<span class="booking-trend-month">' + KosUtils.escapeHTML(month.label) + '</span>' +
+        '</div>';
+      }).join('') +
+      '</div>';
+  }
 
   function renderDashboard() {
     const kosList = AppStorage.getKosList();
@@ -137,6 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
       })
       .join('');
 
+    renderBookingTrend(bookings);
     KosUtils.refreshIcons();
     KosUtils.animateCounters(statsGrid);
   }

@@ -8,12 +8,14 @@
   <link rel="icon" type="image/svg+xml" href="assets/images/logo/logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/navbar.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/interactions.css">
+  <link rel="stylesheet" href="css/experience.css">
 </head>
 <body>
   <div id="app-navbar"></div>
@@ -32,7 +34,10 @@
         <aside class="filter-panel" id="filterPanel" aria-label="Filter Pencarian Kos">
           <div class="filter-header">
             <h2><i data-lucide="sliders-horizontal" width="18" height="18" aria-hidden="true"></i> Filter Kos</h2>
-            <button type="button" id="resetFilterBtn" class="filter-reset-btn">Reset Semua</button>
+            <div class="filter-header-actions">
+              <button type="button" id="resetFilterBtn" class="filter-reset-btn">Reset Semua</button>
+              <button type="button" id="closeMobileFilter" class="filter-sheet-close" aria-label="Tutup filter">×</button>
+            </div>
           </div>
 
           <div class="filter-group">
@@ -89,6 +94,16 @@
                 step="50000"
               >
             </div>
+            <div class="filter-price-slider">
+              <div class="filter-price-slider-meta">
+                <label>Rentang harga yang dicari</label>
+                <strong id="filterPriceRangeLabel">Semua harga</strong>
+              </div>
+              <div class="price-range-control" id="priceRangeControl">
+                <input type="range" id="minPriceRange" min="0" max="1500000" step="50000" value="0" aria-label="Harga minimum">
+                <input type="range" id="maxPriceRange" min="0" max="1500000" step="50000" value="1500000" aria-label="Harga maksimum">
+              </div>
+            </div>
           </div>
 
           <div class="filter-group">
@@ -133,6 +148,10 @@
               <span>Hanya tampilkan kamar tersedia</span>
             </label>
           </div>
+          <div class="mobile-filter-footer">
+            <span id="mobileFilterResultCount" aria-live="polite">0 kos ditemukan</span>
+            <button type="button" class="btn btn-primary btn-sm" id="applyMobileFiltersBtn">Gunakan filter</button>
+          </div>
         </aside>
 
         <!-- Daftar Hasil Kos -->
@@ -166,9 +185,30 @@
                 <option value="rating-desc">Rating Tertinggi</option>
               </select>
             </div>
+            <div class="results-view-toggle" role="group" aria-label="Tampilan hasil">
+              <button type="button" class="results-view-btn active" data-view="grid" aria-pressed="true" aria-label="Tampilan grid" title="Grid">
+                <i data-lucide="grid-2x2" width="17" height="17" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="results-view-btn" data-view="list" aria-pressed="false" aria-label="Tampilan daftar" title="Daftar">
+                <i data-lucide="list" width="17" height="17" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
 
-          <div id="cariKosGrid" class="results-grid"></div>
+          <div id="locationQuickChips" class="location-quick-chips" aria-label="Filter wilayah cepat"></div>
+          <div id="activeFilterChips" class="active-filter-chips" aria-live="polite"></div>
+          <div id="cariKosGrid" class="results-grid" aria-live="polite"></div>
+
+          <div class="compare-selection-bar" id="compareSelectionBar" hidden>
+            <div>
+              <strong><span id="compareSelectionCount">0</span> kos dipilih</strong>
+              <small>Pilih 2–3 kos untuk membandingkan.</small>
+            </div>
+            <div class="compare-selection-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="clearCompareBtn">Hapus pilihan</button>
+              <button type="button" class="btn btn-primary btn-sm" id="openCompareBtn" disabled>Bandingkan</button>
+            </div>
+          </div>
         </section>
       </div>
     </div>
@@ -189,6 +229,8 @@
   <script src="js/modules/search.js"></script>
   <script src="js/modules/filter.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/modules/interactions.js"></script>
+  <script src="js/modules/experience-motion.js"></script>
   <script src="js/pages/cari-kos.js"></script>
 </body>
 </html>

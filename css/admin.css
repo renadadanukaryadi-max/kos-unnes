@@ -12,7 +12,7 @@
 /* Sidebar — Gradient 05 (#062A78 -> #000741) */
 .admin-sidebar {
   background: var(--grad-navy);
-  color: #dbe4f3;
+  color: #DCE7DF;
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
@@ -88,7 +88,7 @@
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
   font-weight: 500;
-  color: #c9d5ea;
+  color: #B8C8BE;
   transition: var(--transition);
 }
 

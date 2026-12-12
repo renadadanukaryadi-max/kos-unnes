@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
   <defs>
     <linearGradient id="kosLogoBg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#062A78"/>
-      <stop offset="100%" stop-color="#000741"/>
+      <stop offset="0%" stop-color="#00484F"/>
+      <stop offset="100%" stop-color="#062738"/>
     </linearGradient>
     <linearGradient id="kosLogoGold" x1="17" y1="24" x2="23" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#EEDD55"/>
-      <stop offset="100%" stop-color="#E9AD17"/>
+      <stop offset="0%" stop-color="#FFDEFD"/>
+      <stop offset="100%" stop-color="#DDFF00"/>
     </linearGradient>
   </defs>
   <rect width="40" height="40" rx="10" fill="url(#kosLogoBg)"/>
   <path d="M20 8L8 18V31C8 31.5523 8.44772 32 9 32H16V24H24V32H31C31.5523 32 32 31.5523 32 31V18L20 8Z" fill="#FFFFFF"/>
   <path d="M17 24H23V32H17V24Z" fill="url(#kosLogoGold)"/>
-  <circle cx="29" cy="11.5" r="3.5" fill="#EEDD55"/>
+  <circle cx="29" cy="11.5" r="3.5" fill="#FFDEFD"/>
 </svg>

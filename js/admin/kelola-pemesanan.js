@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const countTitle = document.getElementById('bookingCountTitle');
   const statusFilter = document.getElementById('filterBookingStatus');
   const searchInput = document.getElementById('searchBookingInput');
+  const sortSelect = document.getElementById('sortBookingBy');
 
   function getStatusBadgeClass(status) {
     if (status === BookingModule.STATUS.CONFIRMED) return 'badge-available';
@@ -43,6 +44,19 @@ document.addEventListener('DOMContentLoaded', () => {
         return false;
       }
       return true;
+    });
+
+    const bookingTime = (booking) => {
+      const value = Date.parse(booking.createdAt || '');
+      return Number.isFinite(value) ? value : 0;
+    };
+    const sortBy = sortSelect.value;
+    filtered.sort((a, b) => {
+      if (sortBy === 'oldest') return bookingTime(a) - bookingTime(b);
+      if (sortBy === 'amount-desc') return (Number(b.totalBiaya) || 0) - (Number(a.totalBiaya) || 0);
+      if (sortBy === 'amount-asc') return (Number(a.totalBiaya) || 0) - (Number(b.totalBiaya) || 0);
+      if (sortBy === 'name-asc') return String(a.namaPemesan || '').localeCompare(String(b.namaPemesan || ''), 'id');
+      return bookingTime(b) - bookingTime(a);
     });
 
     countTitle.textContent = `Daftar Pemesanan (${filtered.length})`;
@@ -143,6 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   statusFilter.addEventListener('change', renderTable);
+  sortSelect.addEventListener('change', renderTable);
   if (searchInput) searchInput.addEventListener('input', renderTable);
 
   tableBody.addEventListener('click', async (e) => {

@@ -87,16 +87,22 @@ const NavbarModule = {
       const menuEl = document.getElementById('navbarMenu');
       const headerEl = navContainer.querySelector('.navbar');
 
-      const closeMenu = () => {
+      const setMenuOpen = (open) => {
         if (!menuEl || !toggleBtn) return;
-        menuEl.classList.remove('open');
-        toggleBtn.setAttribute('aria-expanded', 'false');
+        menuEl.classList.toggle('open', open);
+        toggleBtn.setAttribute('aria-expanded', String(open));
+        toggleBtn.setAttribute('aria-label', open ? 'Tutup Menu Navigasi' : 'Buka Menu Navigasi');
+        document.body.classList.toggle('mobile-nav-open', open);
+        toggleBtn.innerHTML = '<i data-lucide="' + (open ? 'x' : 'menu') + '" width="22" height="22" aria-hidden="true"></i>';
+        if (typeof KosUtils !== 'undefined' && typeof KosUtils.refreshIcons === 'function') {
+          KosUtils.refreshIcons();
+        }
       };
+      const closeMenu = () => setMenuOpen(false);
 
       if (toggleBtn && menuEl) {
         toggleBtn.addEventListener('click', () => {
-          const isOpen = menuEl.classList.toggle('open');
-          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          setMenuOpen(!menuEl.classList.contains('open'));
         });
 
         menuEl.querySelectorAll('.nav-link').forEach((link) => {
@@ -115,6 +121,10 @@ const NavbarModule = {
             toggleBtn.focus();
           }
         });
+
+        window.addEventListener('resize', () => {
+          if (window.innerWidth > 768 && menuEl.classList.contains('open')) closeMenu();
+        }, { passive: true });
       }
 
       navContainer.querySelectorAll('.js-logout-btn').forEach((btn) => {
