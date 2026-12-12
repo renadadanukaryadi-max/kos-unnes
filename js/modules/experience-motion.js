@@ -20,8 +20,8 @@
   let scrollFrame = false;
 
   function markReveal(element, index) {
-    if (!element || element.dataset.kxReveal === 'true') return;
-    element.dataset.kxReveal = 'true';
+    if (!element || element.dataset.kxReveal) return;
+    element.dataset.kxReveal = element.matches('.kos-card') ? 'card' : 'section';
     element.style.setProperty('--kx-stagger', Math.min(index, 6) * 58 + 'ms');
 
     if (!revealObserver || reduceMotion) {
@@ -34,7 +34,7 @@
   function refresh(root) {
     const scope = root && root.querySelectorAll ? root : document;
     const nodes = [];
-    if (scope.matches && scope.matches(revealSelector)) nodes.push(scope);
+    if (scope.matches && (scope.matches(revealSelector) || scope.matches('.kos-card'))) nodes.push(scope);
     nodes.push.apply(nodes, scope.querySelectorAll(revealSelector));
     nodes.push.apply(nodes, scope.querySelectorAll('.reveal-stagger > .kos-card, .kos-grid > .kos-card'));
 
