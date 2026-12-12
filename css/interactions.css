@@ -575,3 +575,24 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Motion settings and existing interaction states are intentionally untouched. */
+
+
+/* Palette refinements for legacy semantic components. */
+.badge-available {
+  color: var(--palette-teal);
+}
+.badge-limited,
+.app-modal-icon.warning,
+.sim-email-warning {
+  color: #365000;
+}
+.detail-map-visual,
+.sim-email-box {
+  background: linear-gradient(135deg, #F0EAFE 0%, #F3F8DE 100%);
+}
+.auth-success {
+  color: var(--palette-teal);
+}
+.toast-info svg {
+  color: #C9B8F7;
+}
