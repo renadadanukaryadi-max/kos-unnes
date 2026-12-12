@@ -59,6 +59,38 @@ const KosUtils = {
     return /^(?:\+62|62|0)8[1-9][0-9]{7,11}$/.test(cleaned);
   },
 
+  /**
+   * Mengubah format nomor WA (08xx / +628xx / 628xx) ke format internasional tanpa '+' (628xx).
+   */
+  toWaNumber(phone) {
+    let cleaned = String(phone || '').replace(/[\s\-().+]/g, '').replace(/[^\d]/g, '');
+    if (cleaned.startsWith('0')) {
+      cleaned = `62${cleaned.slice(1)}`;
+    } else if (cleaned.startsWith('8')) {
+      cleaned = `62${cleaned}`;
+    }
+    return cleaned;
+  },
+
+  /**
+   * Membuat tautan WhatsApp wa.me dengan pesan yang sudah di-encode aman.
+   */
+  buildWaLink(phone, message = '') {
+    const num = this.toWaNumber(phone);
+    const text = message ? `?text=${encodeURIComponent(message)}` : '';
+    return `https://wa.me/${num}${text}`;
+  },
+
+  /**
+   * Sumber kebenaran tunggal untuk menurunkan status kamar dari jumlah kamar tersedia.
+   */
+  deriveRoomStatus(count) {
+    const n = Number(count) || 0;
+    if (n <= 0) return 'Penuh';
+    if (n <= 2) return 'Terbatas';
+    return 'Tersedia';
+  },
+
   refreshIcons() {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
@@ -108,14 +140,17 @@ const KosUtils = {
 
   /**
    * Merender HTML kartu kos dengan sanitasi & atribut aksesibilitas lengkap.
+   * @param {object} kos
+   * @param {{ rank?: number, sponsored?: boolean }} [options]
    */
-  renderKosCard(kos) {
+  renderKosCard(kos, options = {}) {
     const isFav = FavoriteModule.isFavorite(kos.id);
+    const derivedStatus = this.deriveRoomStatus(kos.kamarTersedia);
     const tipeBadge = this.getTipeBadgeClass(kos.tipe);
-    const statusBadge = this.getStatusBadgeClass(kos.statusKamar);
+    const statusBadge = this.getStatusBadgeClass(derivedStatus);
     const statusLabel =
       kos.kamarTersedia > 0
-        ? `${this.escapeHTML(kos.statusKamar)} (${kos.kamarTersedia} kamar)`
+        ? `${this.escapeHTML(derivedStatus)} (${kos.kamarTersedia} kamar)`
         : 'Penuh';
     const facilitiesHtml = (kos.fasilitas || [])
       .slice(0, 4)
@@ -127,12 +162,20 @@ const KosUtils = {
     const safeLokasi = this.escapeHTML(kos.lokasi);
     const safeJarak = this.escapeHTML(kos.jarakText);
     const safeFoto = this.escapeHTML(kos.foto);
+    const rankBadge = options.rank
+      ? `<span class="badge badge-rank">#${Number(options.rank)}</span>`
+      : '';
+    const sponsoredBadge = options.sponsored
+      ? `<span class="badge badge-sponsored" title="Slot promosi berbayar">Iklan</span>`
+      : '';
 
     return `
-      <article class="kos-card" data-kos-id="${this.escapeHTML(kos.id)}" data-kos-href="detail-kos.html?id=${safeId}">
+      <article class="kos-card${options.sponsored ? ' kos-card-sponsored' : ''}" data-kos-id="${this.escapeHTML(kos.id)}" data-kos-href="detail-kos.html?id=${safeId}">
         <div class="kos-card-media">
           <img src="${safeFoto}" alt="${safeName}" loading="lazy">
           <div class="kos-card-badges">
+            ${rankBadge}
+            ${sponsoredBadge}
             <span class="badge ${tipeBadge}">${this.escapeHTML(kos.tipe)}</span>
             <span class="badge ${statusBadge}">${statusLabel}</span>
           </div>

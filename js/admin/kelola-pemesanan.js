@@ -2,13 +2,15 @@
  * Logika halaman Admin Kelola Pemesanan (admin/kelola-pemesanan.html).
  */
 document.addEventListener('DOMContentLoaded', () => {
-  if (!AuthModule.requireAdmin()) return;
+  if (!AuthModule.requireRole(['admin'], '../login.html?redirect=admin')) return;
 
   NavbarModule.renderAdminSidebar('kelola-pemesanan');
+  const currentAdmin = AuthModule.getCurrentUser();
 
   const tableBody = document.getElementById('kelolaPemesananBody');
   const countTitle = document.getElementById('bookingCountTitle');
   const statusFilter = document.getElementById('filterBookingStatus');
+  const searchInput = document.getElementById('searchBookingInput');
 
   function getStatusBadgeClass(status) {
     if (status === BookingModule.STATUS.CONFIRMED) return 'badge-available';
@@ -18,10 +20,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderTable() {
     const allBookings = BookingModule.getAll();
+    const kosMap = new Map(AppStorage.getKosList().map((k) => [k.id, k]));
     const filterVal = statusFilter.value;
-    const filtered = allBookings.filter(
-      (b) => !filterVal || b.status === filterVal
-    );
+    const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+    // Hitung jumlah pending per kos untuk peringatan overbooking
+    const pendingByKos = {};
+    allBookings.forEach((b) => {
+      if (b.status === BookingModule.STATUS.PENDING) {
+        pendingByKos[b.kosId] = (pendingByKos[b.kosId] || 0) + 1;
+      }
+    });
+
+    const filtered = allBookings.filter((b) => {
+      if (filterVal && b.status !== filterVal) return false;
+      if (
+        q &&
+        !String(b.id || '').toLowerCase().includes(q) &&
+        !String(b.namaPemesan || '').toLowerCase().includes(q) &&
+        !String(b.namaKos || '').toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
 
     countTitle.textContent = `Daftar Pemesanan (${filtered.length})`;
 
@@ -29,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tableBody.innerHTML = `
         <tr>
           <td colspan="6" style="text-align:center; color: var(--text-muted); padding: 28px;">
-            Belum ada pemesanan yang sesuai filter. Lakukan simulasi pemesanan dari halaman utama untuk melihat data masuk.
+            Belum ada pemesanan yang sesuai filter.
           </td>
         </tr>
       `;
@@ -40,6 +62,54 @@ document.addEventListener('DOMContentLoaded', () => {
       .map((b) => {
         const badgeClass = getStatusBadgeClass(b.status);
         const safeId = KosUtils.escapeHTML(b.id);
+        const kosObj = kosMap.get(b.kosId);
+        const sisaKamar = kosObj ? Number(kosObj.kamarTersedia) || 0 : 0;
+        const pendingCount = pendingByKos[b.kosId] || 0;
+        const overWarn =
+          b.status === BookingModule.STATUS.PENDING && pendingCount > sisaKamar
+            ? `<div style="font-size:0.75rem; color:var(--danger); margin-top:4px;"><strong>Peringatan:</strong> ${pendingCount} pending, sisa ${sisaKamar} kamar</div>`
+            : '';
+
+        const waMsg = `Halo ${b.namaPemesan}, kami dari Admin KosUNNES menindaklanjuti pesanan ${b.id} untuk ${b.namaKos} (mulai ${b.tanggalMulai}, ${b.durasi} bulan).`;
+        const waLink = KosUtils.buildWaLink(b.whatsapp, waMsg);
+
+        let actionsHtml = '';
+        if (b.status === BookingModule.STATUS.PENDING) {
+          actionsHtml = `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="${KosUtils.escapeHTML(waLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                WA Pemesan
+              </a>
+              <button type="button" class="btn btn-primary btn-sm js-acc-booking" data-booking-id="${safeId}">
+                ACC / Konfirmasi
+              </button>
+              <button type="button" class="btn btn-danger-outline btn-sm js-reject-booking" data-booking-id="${safeId}">
+                Tolak / Batalkan
+              </button>
+            </div>
+          `;
+        } else if (b.status === BookingModule.STATUS.CONFIRMED) {
+          actionsHtml = `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="${KosUtils.escapeHTML(waLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                WA Pemesan
+              </a>
+              <button type="button" class="btn btn-danger-outline btn-sm js-reject-booking" data-booking-id="${safeId}">
+                Batalkan
+              </button>
+            </div>
+          `;
+        } else {
+          actionsHtml = b.alasanBatal
+            ? `<div style="font-size:0.78rem; color:var(--text-secondary);">Alasan: ${KosUtils.escapeHTML(b.alasanBatal)}</div>`
+            : '<span style="font-size:0.78rem; color:var(--text-muted);">-</span>';
+        }
+
+        const confirmedMeta =
+          b.status === BookingModule.STATUS.CONFIRMED && b.dikonfirmasiOleh
+            ? `<div style="font-size:0.74rem; color:var(--text-muted);">ACC oleh: ${KosUtils.escapeHTML(b.dikonfirmasiOleh)}</div>`
+            : '';
+
         return `
           <tr>
             <td>
@@ -48,7 +118,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </td>
             <td>
               <strong>${KosUtils.escapeHTML(b.namaKos)}</strong>
-              <div style="font-size:0.78rem; color:var(--text-muted);">${KosUtils.escapeHTML(b.lokasiKos || 'Gunungpati')}</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">${KosUtils.escapeHTML(b.lokasiKos || 'Gunungpati')} &middot; sisa ${sisaKamar}</div>
+              ${overWarn}
             </td>
             <td>
               <div><strong>${KosUtils.escapeHTML(b.namaPemesan)}</strong></div>
@@ -59,11 +130,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <td>
               <div style="display:flex; flex-direction:column; gap:6px;">
                 <span class="badge ${badgeClass}" style="width:fit-content;">${KosUtils.escapeHTML(b.status)}</span>
-                <select class="form-select js-booking-status-select" data-booking-id="${safeId}" aria-label="Ubah status pesanan ${safeId}" style="padding:6px 8px; min-width:170px;">
-                  <option value="${BookingModule.STATUS.PENDING}" ${b.status === BookingModule.STATUS.PENDING ? 'selected' : ''}>Menunggu Konfirmasi</option>
-                  <option value="${BookingModule.STATUS.CONFIRMED}" ${b.status === BookingModule.STATUS.CONFIRMED ? 'selected' : ''}>Dikonfirmasi</option>
-                  <option value="${BookingModule.STATUS.CANCELLED}" ${b.status === BookingModule.STATUS.CANCELLED ? 'selected' : ''}>Dibatalkan</option>
-                </select>
+                ${confirmedMeta}
+                ${actionsHtml}
               </div>
             </td>
           </tr>
@@ -75,20 +143,51 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   statusFilter.addEventListener('change', renderTable);
+  if (searchInput) searchInput.addEventListener('input', renderTable);
 
-  tableBody.addEventListener('change', (e) => {
-    const sel = e.target.closest('.js-booking-status-select');
-    if (!sel) return;
-    const bookingId = sel.getAttribute('data-booking-id');
-    const res = BookingModule.updateStatus(bookingId, sel.value);
-    if (!res.ok) {
-      KosUtils.showToast(res.message || 'Gagal memperbarui status pesanan.', true);
+  tableBody.addEventListener('click', (e) => {
+    const accBtn = e.target.closest('.js-acc-booking');
+    if (accBtn) {
+      const bookingId = accBtn.getAttribute('data-booking-id');
+      const res = BookingModule.updateStatus(bookingId, BookingModule.STATUS.CONFIRMED, currentAdmin);
+      if (!res.ok) {
+        KosUtils.showToast(res.message || 'Gagal mengonfirmasi pesanan.', true);
+        renderTable();
+        return;
+      }
+      KosUtils.showToast(`Pesanan ${bookingId} dikonfirmasi (ACC). Stok kamar dikurangi 1.`);
       renderTable();
       return;
     }
-    KosUtils.showToast(`Status pesanan ${bookingId} diubah menjadi "${sel.value}".`);
-    renderTable();
+
+    const rejectBtn = e.target.closest('.js-reject-booking');
+    if (rejectBtn) {
+      const bookingId = rejectBtn.getAttribute('data-booking-id');
+      const reason = window.prompt('Masukkan alasan penolakan / pembatalan (opsional):', '');
+      if (reason === null) return;
+      const res = BookingModule.updateStatus(
+        bookingId,
+        BookingModule.STATUS.CANCELLED,
+        currentAdmin,
+        reason
+      );
+      if (!res.ok) {
+        KosUtils.showToast(res.message || 'Gagal membatalkan pesanan.', true);
+        renderTable();
+        return;
+      }
+      KosUtils.showToast(`Pesanan ${bookingId} dibatalkan.`);
+      renderTable();
+    }
   });
+
+  if (typeof AppSync !== 'undefined') {
+    AppSync.onDataChange((key) => {
+      if (key === AppStorage.KEYS.BOOKINGS || key === AppStorage.KEYS.KOS) {
+        renderTable();
+      }
+    });
+  }
 
   renderTable();
   KosUtils.refreshIcons();

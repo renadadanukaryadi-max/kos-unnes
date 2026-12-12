@@ -117,4 +117,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   renderFavorites();
+
+  if (typeof AppSync !== 'undefined') {
+    AppSync.onDataChange((key) => {
+      if (key === AppStorage.KEYS.KOS || key === AppStorage.KEYS.FAVORITES) {
+        renderFavorites();
+      }
+    });
+  }
 });

@@ -160,4 +160,12 @@ document.addEventListener('DOMContentLoaded', () => {
   KosUtils.bindFavoriteButtons(grid);
 
   applyAndRender();
+
+  if (typeof AppSync !== 'undefined') {
+    AppSync.onDataChange((key) => {
+      if (key === AppStorage.KEYS.KOS || key === AppStorage.KEYS.FAVORITES) {
+        applyAndRender();
+      }
+    });
+  }
 });

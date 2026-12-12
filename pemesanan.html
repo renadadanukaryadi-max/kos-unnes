@@ -21,8 +21,8 @@
   <main>
     <section class="page-header">
       <div class="container">
-        <h1>Simulasi Pemesanan Kos</h1>
-        <p>Lengkapi data pemesan dan periksa ringkasan biaya sebelum mengonfirmasi pesanan.</p>
+        <h1>Pemesanan Kos</h1>
+        <p>Isi data pemesanan, tinjau ringkasan, lalu konfirmasi pesanan ke Admin KosUNNES melalui WhatsApp.</p>
       </div>
     </section>
 
@@ -84,8 +84,8 @@
           </div>
 
           <button type="submit" class="btn btn-accent btn-lg" style="width: 100%;">
-            <i data-lucide="check-circle" width="18" height="18" aria-hidden="true"></i>
-            Konfirmasi Pesanan
+            <i data-lucide="arrow-right" width="18" height="18" aria-hidden="true"></i>
+            Tinjau Pesanan
           </button>
         </form>
 
@@ -139,7 +139,7 @@
           </div>
 
           <div class="booking-note">
-            <strong>Catatan Simulasi:</strong> Website ini merupakan prototype dummy. Tidak ada transaksi pembayaran sungguhan yang dilakukan.
+            <strong>Alur Pemesanan:</strong> 1) Isi &amp; tinjau pesanan, 2) Konfirmasi &amp; kirim pesan ke WhatsApp Admin, 3) Admin melakukan ACC pesanan Anda. Website ini adalah prototype tanpa pembayaran online.
           </div>
         </aside>
       </div>
@@ -149,11 +149,14 @@
   <div id="app-footer"></div>
 
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="js/data/config.js"></script>
   <script src="js/data/kos-data.js"></script>
   <script src="js/data/kategori-data.js"></script>
+  <script src="js/modules/sync.js"></script>
   <script src="js/modules/storage.js"></script>
-  <script src="js/modules/favorite.js"></script>
   <script src="js/modules/auth.js"></script>
+  <script src="js/modules/chat.js"></script>
+  <script src="js/modules/favorite.js"></script>
   <script src="js/modules/booking.js"></script>
   <script src="js/modules/navbar.js"></script>
   <script src="js/main.js"></script>

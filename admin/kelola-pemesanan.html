@@ -24,6 +24,7 @@
           <p>Pantau pesanan masuk dan ubah status konfirmasi pemesanan kos (stok kamar otomatis menyesuaikan).</p>
         </div>
         <div class="admin-topbar-actions">
+          <input type="text" id="searchBookingInput" class="form-control" placeholder="Cari kode atau nama..." aria-label="Cari pesanan" style="width:220px;">
           <select id="filterBookingStatus" class="form-select" aria-label="Filter status pemesanan" style="width: auto;">
             <option value="">Semua Status</option>
             <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
@@ -58,7 +59,9 @@
   </div>
 
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="../js/data/config.js"></script>
   <script src="../js/data/kos-data.js"></script>
+  <script src="../js/modules/sync.js"></script>
   <script src="../js/modules/storage.js"></script>
   <script src="../js/modules/auth.js"></script>
   <script src="../js/modules/favorite.js"></script>

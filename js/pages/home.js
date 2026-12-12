@@ -4,18 +4,52 @@
 document.addEventListener('DOMContentLoaded', () => {
   NavbarModule.render('home');
 
-  const popularGrid = document.getElementById('popularKosGrid');
+  const topAdsGrid = document.getElementById('topAdsGrid');
   const wilayahGrid = document.getElementById('wilayahGrid');
   const areaGuideBody = document.getElementById('areaGuideTableBody');
   const searchForm = document.getElementById('heroSearchForm');
 
-  // Render Rekomendasi Kos Populer
-  if (popularGrid) {
-    const allKos = AppStorage.getKosList();
-    const popularKos = allKos.filter((k) => k.populer).slice(0, 6);
-    const listToRender = popularKos.length > 0 ? popularKos : allKos.slice(0, 6);
-    popularGrid.innerHTML = listToRender.map((k) => KosUtils.renderKosCard(k)).join('');
-    KosUtils.bindFavoriteButtons(popularGrid);
+  // Render Top 3 Kos Terbaik (Slot Iklan)
+  function renderTopAds() {
+    if (!topAdsGrid) return;
+    const maxSlots = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.AD_MAX_SLOTS) || 3;
+    const activeAds = typeof AdModule !== 'undefined' ? AdModule.getActive() : [];
+    const adminWa = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ADMIN_WA) || '6281200001001';
+    const waMsg = 'Halo Admin KosUNNES, saya tertarik memasang iklan kos di slot Top 3 Beranda.';
+    const waLink = KosUtils.buildWaLink(adminWa, waMsg);
+
+    const cardsHtml = activeAds.map((ad) =>
+      KosUtils.renderKosCard(ad.kos, { rank: ad.slot, sponsored: true })
+    );
+
+    const emptyCount = Math.max(0, maxSlots - activeAds.length);
+    for (let i = 0; i < emptyCount; i += 1) {
+      cardsHtml.push(`
+        <div class="kos-card-promo">
+          <div>
+            <div class="kos-card-promo-icon">
+              <i data-lucide="megaphone" width="22" height="22" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div>
+            <span class="badge badge-limited" style="margin-bottom:8px;">Slot Top 3 Tersedia</span>
+            <h3>Pasang iklan kosmu di sini</h3>
+            <p>Tampilkan kos Anda di urutan teratas Beranda agar lebih cepat ditemukan mahasiswa UNNES.</p>
+          </div>
+          <a href="${KosUtils.escapeHTML(waLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-sm">
+            <i data-lucide="message-circle" width="15" height="15" aria-hidden="true"></i> Hubungi Admin via WA
+          </a>
+        </div>
+      `);
+    }
+
+    topAdsGrid.innerHTML = cardsHtml.join('');
+    KosUtils.refreshIcons();
+  }
+
+  if (topAdsGrid) {
+    renderTopAds();
+    KosUtils.bindFavoriteButtons(topAdsGrid);
   }
 
   // Render Kategori Wilayah
@@ -72,6 +106,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const queryString = params.toString();
       window.location.href = queryString ? `cari-kos.html?${queryString}` : 'cari-kos.html';
+    });
+  }
+
+  // Sinkronisasi real-time antar tab untuk Top 3 & ketersediaan kamar
+  if (typeof AppSync !== 'undefined') {
+    AppSync.onDataChange((key) => {
+      if (
+        key === AppStorage.KEYS.ADS ||
+        key === AppStorage.KEYS.KOS ||
+        key === AppStorage.KEYS.FAVORITES
+      ) {
+        renderTopAds();
+      }
     });
   }
 

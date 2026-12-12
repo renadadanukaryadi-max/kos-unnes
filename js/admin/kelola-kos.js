@@ -44,11 +44,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      const ownersMap =
+        typeof OwnerModule !== 'undefined'
+          ? new Map(OwnerModule.listOwners().map((o) => [o.id, o]))
+          : new Map();
+
       tableBody.innerHTML = filtered
         .map((k) => {
           const thumb = KosUtils.resolveAssetPath(k.foto, true);
           const safeId = KosUtils.escapeHTML(k.id);
           const photoCount = Array.isArray(k.galeri) && k.galeri.length > 0 ? k.galeri.length : 1;
+          const linkedOwner = k.ownerId ? ownersMap.get(k.ownerId) : null;
+          const ownerHint = linkedOwner
+            ? `<div style="font-size:0.75rem; color:var(--blue); font-weight:600;">Pemilik: ${KosUtils.escapeHTML(linkedOwner.nama)}</div>`
+            : '';
           return `
             <tr>
               <td>
@@ -57,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   <div>
                     <strong>${KosUtils.escapeHTML(k.nama)}</strong>
                     <div style="font-size:0.78rem; color:var(--text-muted);">${KosUtils.escapeHTML(k.jarakText)} &middot; ${photoCount} foto</div>
+                    ${ownerHint}
                   </div>
                 </div>
               </td>
@@ -70,23 +80,24 @@ document.addEventListener('DOMContentLoaded', () => {
                   <input
                     type="number"
                     min="0"
+                    max="${Number(k.totalKamar) || 10}"
                     class="form-control js-kamar-input"
                     data-kos-id="${safeId}"
                     value="${Number(k.kamarTersedia) || 0}"
                     style="width:72px; padding:6px 8px;"
                     aria-label="Jumlah kamar tersedia untuk ${KosUtils.escapeHTML(k.nama)}"
                   >
-                  <select class="form-select js-status-select" data-kos-id="${safeId}" aria-label="Status kamar ${KosUtils.escapeHTML(k.nama)}" style="width:128px; padding:6px 8px;">
-                    <option value="Tersedia" ${k.statusKamar === 'Tersedia' ? 'selected' : ''}>Tersedia</option>
-                    <option value="Terbatas" ${k.statusKamar === 'Terbatas' ? 'selected' : ''}>Terbatas</option>
-                    <option value="Penuh" ${k.statusKamar === 'Penuh' ? 'selected' : ''}>Penuh</option>
-                  </select>
+                  <span style="font-size:0.82rem; color:var(--text-secondary);">/ ${Number(k.totalKamar) || 10}</span>
+                  <span class="badge ${KosUtils.getStatusBadgeClass(KosUtils.deriveRoomStatus(k.kamarTersedia))}">${KosUtils.escapeHTML(KosUtils.deriveRoomStatus(k.kamarTersedia))}</span>
                 </div>
               </td>
               <td>
-                <div class="admin-actions-cell">
+                <div class="admin-actions-cell" style="flex-wrap:wrap;">
                   <a href="tambah-kos.html?edit=${encodeURIComponent(k.id)}" class="btn btn-outline-primary btn-sm">
                     <i data-lucide="pencil" width="14" height="14" aria-hidden="true"></i> Edit
+                  </a>
+                  <a href="kelola-iklan.html?kos=${encodeURIComponent(k.id)}" class="btn btn-outline btn-sm" title="Jadikan Iklan Top 3">
+                    <i data-lucide="megaphone" width="14" height="14" aria-hidden="true"></i> Iklan
                   </a>
                   <button type="button" class="btn btn-sm btn-danger-outline js-delete-kos" data-kos-id="${safeId}">
                     <i data-lucide="trash-2" width="14" height="14" aria-hidden="true"></i> Hapus
@@ -104,24 +115,46 @@ document.addEventListener('DOMContentLoaded', () => {
     searchInput.addEventListener('input', renderKosTable);
 
     tableBody.addEventListener('change', (e) => {
-      const statusSel = e.target.closest('.js-status-select');
       const kamarInp = e.target.closest('.js-kamar-input');
-      if (!statusSel && !kamarInp) return;
+      if (!kamarInp) return;
 
-      const kosId = (statusSel || kamarInp).getAttribute('data-kos-id');
-      const list = AppStorage.getKosList().map((k) => {
-        if (k.id !== kosId) return k;
-        if (statusSel) {
-          const newStatus = statusSel.value;
-          const newKamar = newStatus === 'Penuh' ? 0 : Math.max(1, k.kamarTersedia || 1);
-          return { ...k, statusKamar: newStatus, kamarTersedia: newKamar };
+      const kosId = kamarInp.getAttribute('data-kos-id');
+      const currentList = AppStorage.getKosList();
+      const target = currentList.find((k) => k.id === kosId);
+      if (!target) return;
+
+      const totalKamar = Number(target.totalKamar) || Math.max(Number(target.kamarTersedia) || 0, 5);
+      const rawVal = Number(kamarInp.value);
+      if (!Number.isFinite(rawVal) || rawVal < 0 || rawVal > totalKamar) {
+        KosUtils.showToast(`Jumlah kamar harus antara 0 hingga ${totalKamar}.`, true);
+        renderKosTable();
+        return;
+      }
+
+      const count = Math.floor(rawVal);
+      if (typeof OwnerModule !== 'undefined' && typeof OwnerModule.updateAvailability === 'function') {
+        const res = OwnerModule.updateAvailability(
+          kosId,
+          { kamarTersedia: count, alasan: 'koreksi', catatan: 'Diubah dari halaman Kelola Kos (Admin)' },
+          AuthModule.getCurrentUser()
+        );
+        if (!res.ok) {
+          KosUtils.showToast(res.message || 'Gagal memperbarui ketersediaan kamar.', true);
+          renderKosTable();
+          return;
         }
-        const count = Math.max(0, Number(kamarInp.value) || 0);
-        const autoStatus = count === 0 ? 'Penuh' : count <= 2 ? 'Terbatas' : 'Tersedia';
-        return { ...k, kamarTersedia: count, statusKamar: autoStatus };
-      });
+      } else {
+        const list = currentList.map((k) => {
+          if (k.id !== kosId) return k;
+          return {
+            ...k,
+            kamarTersedia: count,
+            statusKamar: KosUtils.deriveRoomStatus(count)
+          };
+        });
+        AppStorage.set(AppStorage.KEYS.KOS, list);
+      }
 
-      AppStorage.set(AppStorage.KEYS.KOS, list);
       KosUtils.showToast('Ketersediaan kamar diperbarui.');
       renderKosTable();
     });
@@ -130,17 +163,45 @@ document.addEventListener('DOMContentLoaded', () => {
       const delBtn = e.target.closest('.js-delete-kos');
       if (!delBtn) return;
       const kosId = delBtn.getAttribute('data-kos-id');
+      const target = AppStorage.getKosList().find((k) => k.id === kosId);
+      if (!target) return;
+
+      const okConfirm = window.confirm(
+        `Hapus "${target.nama}"?\n\nDampak:\n- Relasi akun pemilik pada kos ini akan dilepas.\n- Iklan Top 3 yang terkait dengan kos ini akan dihapus.\n- Riwayat pemesanan lama tetap tersimpan.`
+      );
+      if (!okConfirm) return;
+
       const updated = AppStorage.getKosList().filter((k) => k.id !== kosId);
       AppStorage.set(AppStorage.KEYS.KOS, updated);
-      KosUtils.showToast('Data kos berhasil dihapus.');
+
+      // Bersihkan iklan yang terkait dengan kos yang dihapus
+      const ads = AppStorage.get(AppStorage.KEYS.ADS, []);
+      if (Array.isArray(ads) && ads.some((a) => a.kosId === kosId)) {
+        AppStorage.set(AppStorage.KEYS.ADS, ads.filter((a) => a.kosId !== kosId));
+      }
+
+      KosUtils.showToast('Data kos dan iklan terkait berhasil dihapus.');
       renderKosTable();
     });
 
     resetDefaultBtn.addEventListener('click', () => {
+      const okConfirm = window.confirm(
+        'Reset daftar kos ke data default?\n\nPeringatan:\n- Kos tambahan/edit manual akan dikembalikan ke awal.\n- Relasi pemilik pada kos akan dilepas.\n- Iklan Top 3 yang menunjuk kos yang hilang akan dihapus.\n- Akun pengguna, pemilik, booking, dan chat TIDAK dihapus.'
+      );
+      if (!okConfirm) return;
+
       AppStorage.resetKosToDefault();
       KosUtils.showToast('Data kos dikembalikan ke data simulasi awal.');
       renderKosTable();
     });
+
+    if (typeof AppSync !== 'undefined') {
+      AppSync.onDataChange((key) => {
+        if (key === AppStorage.KEYS.KOS || key === AppStorage.KEYS.USERS) {
+          renderKosTable();
+        }
+      });
+    }
 
     renderKosTable();
     KosUtils.refreshIcons();
@@ -165,12 +226,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const lokasiSel = document.getElementById('kosLokasi');
     const tipeSel = document.getElementById('kosTipe');
     const hargaInp = document.getElementById('kosHarga');
+    const totalKamarInp = document.getElementById('kosTotalKamar');
     const kamarInp = document.getElementById('kosKamar');
-    const statusSel = document.getElementById('kosStatus');
+    const statusPreview = document.getElementById('kosStatusPreview');
     const jarakKmInp = document.getElementById('kosJarakKm');
     const jarakTextInp = document.getElementById('kosJarakText');
+    const ownerSel = document.getElementById('kosOwnerSelect');
     const pemilikNamaInp = document.getElementById('kosPemilikNama');
     const pemilikTelpInp = document.getElementById('kosPemilikTelp');
+
+    // Isi dropdown akun pemilik
+    if (ownerSel && typeof OwnerModule !== 'undefined') {
+      const owners = OwnerModule.listOwners();
+      ownerSel.innerHTML =
+        `<option value="">-- Belum dihubungkan ke akun --</option>` +
+        owners
+          .map(
+            (o) =>
+              `<option value="${KosUtils.escapeHTML(o.id)}">${KosUtils.escapeHTML(o.nama)} (${KosUtils.escapeHTML(o.email)})</option>`
+          )
+          .join('');
+
+      ownerSel.addEventListener('change', () => {
+        const picked = OwnerModule.getOwnerById(ownerSel.value);
+        if (picked) {
+          pemilikNamaInp.value = picked.nama;
+          pemilikTelpInp.value = picked.whatsapp;
+        }
+      });
+    }
     const alamatInp = document.getElementById('kosAlamat');
 
     const fotoUploadInp = document.getElementById('kosFotoUpload');
@@ -183,8 +267,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const galleryGrid = document.getElementById('kosGalleryPreviewGrid');
 
     const jamAksesInp = document.getElementById('kosJamAkses');
-    const populerSel = document.getElementById('kosPopuler');
     const deskripsiInp = document.getElementById('kosDeskripsi');
+
+    function syncStatusPreview() {
+      if (!statusPreview || !kamarInp) return;
+      const status = KosUtils.deriveRoomStatus(Number(kamarInp.value) || 0);
+      statusPreview.textContent = status;
+      statusPreview.className = `badge ${KosUtils.getStatusBadgeClass(status)}`;
+    }
+    if (kamarInp) {
+      kamarInp.addEventListener('input', syncStatusPreview);
+      kamarInp.addEventListener('change', syncStatusPreview);
+    }
     const peraturanInp = document.getElementById('kosPeraturan');
     const facilityCheckboxes = document.querySelectorAll('#adminFacilityGrid input[type="checkbox"]');
 
@@ -400,15 +494,16 @@ document.addEventListener('DOMContentLoaded', () => {
         lokasiSel.value = existingItem.lokasi;
         tipeSel.value = existingItem.tipe;
         hargaInp.value = existingItem.harga;
+        if (totalKamarInp) totalKamarInp.value = Number(existingItem.totalKamar) || Math.max(Number(existingItem.kamarTersedia) || 0, 5);
         kamarInp.value = existingItem.kamarTersedia;
-        statusSel.value = existingItem.statusKamar;
+        syncStatusPreview();
         jarakKmInp.value = existingItem.jarakKm;
         jarakTextInp.value = existingItem.jarakText;
+        if (ownerSel) ownerSel.value = existingItem.ownerId || '';
         pemilikNamaInp.value = existingItem.pemilik?.nama || '';
         pemilikTelpInp.value = existingItem.pemilik?.telepon || '';
         alamatInp.value = existingItem.alamat;
         jamAksesInp.value = existingItem.jamAkses || '24 Jam';
-        populerSel.value = String(Boolean(existingItem.populer));
         deskripsiInp.value = existingItem.deskripsi;
         peraturanInp.value = (existingItem.peraturan || []).join('\n');
 
@@ -452,7 +547,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const galeriUrls = galleryItems.map((item) => item.src);
       const primaryFoto = galeriUrls[0];
-      const kamarCount = Number(kamarInp.value) || 0;
+      const totalKamarCount = totalKamarInp ? Math.max(1, Number(totalKamarInp.value) || 1) : 10;
+      const kamarCount = Math.max(0, Number(kamarInp.value) || 0);
+
+      if (kamarCount > totalKamarCount) {
+        showFotoError(`Jumlah kamar tersedia (${kamarCount}) tidak boleh melebihi total kapasitas kamar (${totalKamarCount}).`);
+        if (kamarInp) kamarInp.focus();
+        return;
+      }
 
       const kosPayload = {
         id: existingItem ? existingItem.id : `kos-${Date.now()}`,
@@ -463,9 +565,10 @@ document.addEventListener('DOMContentLoaded', () => {
         jarakText: jarakTextInp.value.trim(),
         tipe: tipeSel.value,
         harga: Number(hargaInp.value) || 500000,
+        totalKamar: totalKamarCount,
         kamarTersedia: kamarCount,
-        statusKamar: kamarCount === 0 ? 'Penuh' : statusSel.value,
-        populer: populerSel.value === 'true',
+        statusKamar: KosUtils.deriveRoomStatus(kamarCount),
+        ownerId: ownerSel ? (ownerSel.value || null) : (existingItem ? (existingItem.ownerId || null) : null),
         rating: existingItem ? existingItem.rating : 5.0,
         jumlahUlasan: existingItem ? existingItem.jumlahUlasan : 0,
         fasilitas: selectedFacilities,

@@ -5,16 +5,27 @@ const NavbarModule = {
   render(activePage = 'home') {
     const navContainer = document.getElementById('app-navbar');
     if (navContainer) {
-      const user = AppStorage.get(AppStorage.KEYS.USER, null);
+      const user = typeof AuthModule !== 'undefined' ? AuthModule.getCurrentUser() : null;
       const safeName = user ? KosUtils.escapeHTML(user.nama) : '';
       const adminLink =
         user && user.role === 'admin'
           ? `<a href="admin/dashboard.html" class="btn btn-accent btn-sm" title="Dashboard Admin"><i data-lucide="shield" width="15" height="15" aria-hidden="true"></i> Admin</a>`
           : '';
+      const ownerLink =
+        user && user.role === 'pemilik'
+          ? `<a href="pemilik/dashboard.html" class="btn btn-accent btn-sm" title="Panel Pemilik"><i data-lucide="key-round" width="15" height="15" aria-hidden="true"></i> Panel Pemilik</a>`
+          : '';
+
+      const profileHref =
+        user && user.role === 'admin'
+          ? 'admin/dashboard.html'
+          : user && user.role === 'pemilik'
+          ? 'pemilik/dashboard.html'
+          : 'riwayat.html';
 
       const authHtml = user
-        ? `${adminLink}
-           <a href="riwayat.html" class="btn btn-outline btn-sm" title="Akun aktif"><i data-lucide="user" width="15" height="15" aria-hidden="true"></i> ${safeName}</a>
+        ? `${adminLink}${ownerLink}
+           <a href="${profileHref}" class="btn btn-outline btn-sm" title="Akun aktif"><i data-lucide="user" width="15" height="15" aria-hidden="true"></i> ${safeName}</a>
            <button type="button" class="btn btn-outline btn-sm js-logout-btn" title="Keluar"><i data-lucide="log-out" width="15" height="15" aria-hidden="true"></i> Keluar</button>`
         : `<a href="login.html" class="btn btn-outline btn-sm">Masuk</a>
            <a href="register.html" class="btn btn-primary btn-sm">Daftar</a>`;
@@ -41,6 +52,14 @@ const NavbarModule = {
               <a href="riwayat.html" class="nav-link ${activePage === 'riwayat' ? 'active' : ''}">
                 <i data-lucide="clipboard-list" width="16" height="16" aria-hidden="true"></i> Riwayat
               </a>
+              ${
+                user && user.role === 'student'
+                  ? `<a href="chat.html" class="nav-link ${activePage === 'chat' ? 'active' : ''}">
+                       <i data-lucide="message-square" width="16" height="16" aria-hidden="true"></i> Chat
+                       <span class="nav-badge nav-chat-count" style="display:none">0</span>
+                     </a>`
+                  : ''
+              }
               <div class="navbar-actions-mobile">
                 ${authHtml}
               </div>
@@ -100,7 +119,9 @@ const NavbarModule = {
 
       navContainer.querySelectorAll('.js-logout-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          localStorage.removeItem(AppStorage.KEYS.USER);
+          if (typeof AuthModule !== 'undefined') {
+            AuthModule.clearSession();
+          }
           window.location.reload();
         });
       });
@@ -118,7 +139,7 @@ const NavbarModule = {
                   <span>KosUNNES</span>
                 </div>
                 <p class="footer-desc">
-                  Temukan Kos Nyaman, Dekat Kampus, dan Sesuai Budget. Platform pencarian dan simulasi pemesanan kos khusus mahasiswa Universitas Negeri Semarang.
+                  Temukan Kos Nyaman, Dekat Kampus, dan Sesuai Budget. Platform pencarian dan pemesanan kos mahasiswa Universitas Negeri Semarang (prototype client-side).
                 </p>
               </div>
 
@@ -129,6 +150,7 @@ const NavbarModule = {
                   <li><a href="cari-kos.html">Cari Kos</a></li>
                   <li><a href="favorit.html">Kos Favorit</a></li>
                   <li><a href="riwayat.html">Riwayat Pemesanan</a></li>
+                  <li><a href="chat.html">Chat dengan Admin</a></li>
                   <li><a href="login.html">Masuk / Daftar</a></li>
                 </ul>
               </div>
@@ -148,7 +170,7 @@ const NavbarModule = {
               <div>
                 <h3 class="footer-title">Catatan Prototype</h3>
                 <div class="footer-disclaimer">
-                  Seluruh nama, harga, foto, alamat, dan status ketersediaan pada website ini merupakan data simulasi (dummy), bukan penawaran kos sungguhan.
+                  Website ini adalah prototype client-side (tanpa backend). Data disimpan di localStorage browser masing-masing dan pembayaran dilakukan manual di luar web.
                 </div>
               </div>
             </div>
@@ -163,11 +185,33 @@ const NavbarModule = {
     }
 
     FavoriteModule.updateBadge();
+    if (typeof ChatModule !== 'undefined' && typeof ChatModule.updateBadges === 'function') {
+      ChatModule.updateBadges();
+    }
+    if (typeof AppSync !== 'undefined' && !this._chatSyncBound) {
+      this._chatSyncBound = true;
+      AppSync.onDataChange((key) => {
+        if (key === AppStorage.KEYS.CHAT_THREADS || key === AppStorage.KEYS.CHAT_MESSAGES) {
+          if (typeof ChatModule !== 'undefined' && typeof ChatModule.updateBadges === 'function') {
+            ChatModule.updateBadges();
+          }
+        }
+      });
+    }
   },
 
   renderAdminSidebar(activeMenu = 'dashboard') {
     const sidebarContainer = document.getElementById('admin-sidebar');
     if (!sidebarContainer) return;
+
+    const unreadAdmin =
+      typeof ChatModule !== 'undefined' && typeof ChatModule.getUnreadCountForAdmin === 'function'
+        ? ChatModule.getUnreadCountForAdmin()
+        : 0;
+    const chatBadgeHtml =
+      unreadAdmin > 0
+        ? `<span class="nav-badge nav-admin-chat-count" style="margin-left:auto;">${unreadAdmin}</span>`
+        : `<span class="nav-badge nav-admin-chat-count" style="margin-left:auto; display:none;">0</span>`;
 
     sidebarContainer.innerHTML = `
       <aside class="admin-sidebar">
@@ -175,7 +219,7 @@ const NavbarModule = {
           <img src="../assets/images/logo/logo.svg" alt="Logo KosUNNES">
           <div>
             <span>KosUNNES</span>
-            <small>Panel Admin Simulasi</small>
+            <small>Panel Admin</small>
           </div>
         </a>
 
@@ -189,8 +233,18 @@ const NavbarModule = {
           <a href="tambah-kos.html" class="admin-nav-link ${activeMenu === 'tambah-kos' ? 'active' : ''}">
             <i data-lucide="plus-circle" width="18" height="18" aria-hidden="true"></i> Tambah Kos
           </a>
+          <a href="kelola-pemilik.html" class="admin-nav-link ${activeMenu === 'kelola-pemilik' ? 'active' : ''}">
+            <i data-lucide="users" width="18" height="18" aria-hidden="true"></i> Kelola Pemilik
+          </a>
+          <a href="kelola-iklan.html" class="admin-nav-link ${activeMenu === 'kelola-iklan' ? 'active' : ''}">
+            <i data-lucide="megaphone" width="18" height="18" aria-hidden="true"></i> Iklan Top 3
+          </a>
           <a href="kelola-pemesanan.html" class="admin-nav-link ${activeMenu === 'kelola-pemesanan' ? 'active' : ''}">
             <i data-lucide="clipboard-check" width="18" height="18" aria-hidden="true"></i> Kelola Pemesanan
+          </a>
+          <a href="chat.html" class="admin-nav-link ${activeMenu === 'chat' ? 'active' : ''}">
+            <i data-lucide="message-square" width="18" height="18" aria-hidden="true"></i> Chat
+            ${chatBadgeHtml}
           </a>
         </nav>
 
@@ -208,7 +262,54 @@ const NavbarModule = {
     const logoutBtn = sidebarContainer.querySelector('.js-admin-logout');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', () => {
-        localStorage.removeItem(AppStorage.KEYS.USER);
+        if (typeof AuthModule !== 'undefined') {
+          AuthModule.clearSession();
+        }
+        window.location.href = '../login.html';
+      });
+    }
+  },
+
+  renderOwnerSidebar(activeMenu = 'dashboard') {
+    const sidebarContainer = document.getElementById('owner-sidebar');
+    if (!sidebarContainer) return;
+
+    sidebarContainer.innerHTML = `
+      <aside class="admin-sidebar">
+        <a href="dashboard.html" class="admin-brand">
+          <img src="../assets/images/logo/logo.svg" alt="Logo KosUNNES">
+          <div>
+            <span>KosUNNES</span>
+            <small>Panel Pemilik</small>
+          </div>
+        </a>
+
+        <nav class="admin-nav" aria-label="Navigasi Pemilik Kos">
+          <a href="dashboard.html" class="admin-nav-link ${activeMenu === 'dashboard' ? 'active' : ''}">
+            <i data-lucide="layout-dashboard" width="18" height="18" aria-hidden="true"></i> Dashboard
+          </a>
+          <a href="kelola-kamar.html" class="admin-nav-link ${activeMenu === 'kelola-kamar' ? 'active' : ''}">
+            <i data-lucide="bed-double" width="18" height="18" aria-hidden="true"></i> Kelola Kamar
+          </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+          <a href="../index.html" class="admin-nav-link">
+            <i data-lucide="arrow-left" width="18" height="18" aria-hidden="true"></i> Kembali ke Website
+          </a>
+          <button type="button" class="admin-nav-link js-owner-logout" style="width:100%; text-align:left;">
+            <i data-lucide="log-out" width="18" height="18" aria-hidden="true"></i> Keluar
+          </button>
+        </div>
+      </aside>
+    `;
+
+    const logoutBtn = sidebarContainer.querySelector('.js-owner-logout');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        if (typeof AuthModule !== 'undefined') {
+          AuthModule.clearSession();
+        }
         window.location.href = '../login.html';
       });
     }

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kelola slot iklan Top 3 Kos Terbaik yang tampil di beranda KosUNNES.">
+  <title>Kelola Iklan Top 3 — Admin KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="admin-sidebar"></div>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1>Iklan &ldquo;Top 3 Kos Terbaik&rdquo;</h1>
+          <p>Kelola maksimal 3 slot promosi berbayar yang tampil di halaman beranda. Pembayaran dicatat manual dari luar sistem.</p>
+        </div>
+        <div class="admin-topbar-actions">
+          <button type="button" id="openAdFormBtn" class="btn btn-primary btn-sm">
+            <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i> Tambah Iklan
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Kartu Slot Aktif -->
+      <section class="kos-grid" id="adSlotsGrid" style="margin-bottom: 24px;"></section>
+
+      <!-- Form Tambah / Edit Iklan -->
+      <section id="adFormCard" class="admin-card" style="display:none;">
+        <div class="admin-card-header">
+          <h2 id="adFormTitle">Tambah Iklan Baru</h2>
+          <button type="button" id="cancelAdFormBtn" class="btn btn-outline btn-sm">Batal</button>
+        </div>
+        <div id="adFormError" class="admin-inline-error" role="alert" style="display:none;"></div>
+        <div id="adFormWarning" class="booking-note" style="display:none; margin-top:0; margin-bottom:12px;"></div>
+        <form id="adForm">
+          <input type="hidden" id="adEditId">
+          <div class="admin-form-grid">
+            <div class="form-field">
+              <label for="adKosSelect">Pilih Kos</label>
+              <select id="adKosSelect" class="form-select" required></select>
+            </div>
+            <div class="form-field">
+              <label for="adSlotSelect">Slot Peringkat</label>
+              <select id="adSlotSelect" class="form-select" required>
+                <option value="1">Slot #1</option>
+                <option value="2">Slot #2</option>
+                <option value="3">Slot #3</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="adMulai">Tanggal Mulai</label>
+              <input type="date" id="adMulai" class="form-control" required>
+            </div>
+            <div class="form-field">
+              <label for="adSelesai">Tanggal Selesai</label>
+              <input type="date" id="adSelesai" class="form-control" required>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                <button type="button" class="btn btn-outline btn-sm js-dur-preset" data-days="7" style="min-height:30px; padding:4px 10px; font-size:0.78rem;">+7 hari</button>
+                <button type="button" class="btn btn-outline btn-sm js-dur-preset" data-days="14" style="min-height:30px; padding:4px 10px; font-size:0.78rem;">+14 hari</button>
+                <button type="button" class="btn btn-outline btn-sm js-dur-preset" data-days="30" style="min-height:30px; padding:4px 10px; font-size:0.78rem;">+30 hari</button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="adBiaya">Biaya Iklan (Rp)</label>
+              <input type="number" id="adBiaya" class="form-control" min="0" step="10000" value="150000" required>
+            </div>
+            <div class="form-field">
+              <label for="adMetode">Metode Pembayaran</label>
+              <select id="adMetode" class="form-select">
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Transfer">Transfer</option>
+                <option value="Tunai">Tunai</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="adRef">Referensi / Bukti Bayar</label>
+              <input type="text" id="adRef" class="form-control" placeholder="Mis. TF BCA 12 Des a.n. Budi">
+            </div>
+            <div class="form-field">
+              <label for="adCatatan">Catatan (Opsional)</label>
+              <input type="text" id="adCatatan" class="form-control" placeholder="Catatan tambahan...">
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:16px;">
+            <button type="submit" class="btn btn-primary btn-sm">
+              <i data-lucide="save" width="15" height="15" aria-hidden="true"></i> Simpan Iklan
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tabel Riwayat Iklan -->
+      <section class="admin-card">
+        <div class="admin-card-header">
+          <h2 id="adCountTitle">Riwayat Iklan (0)</h2>
+          <select id="adFilterStatus" class="form-select" style="width:auto;" aria-label="Filter status iklan">
+            <option value="">Semua Status</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Terjadwal">Terjadwal</option>
+            <option value="Berakhir">Berakhir</option>
+            <option value="Dihentikan">Dihentikan</option>
+          </select>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Slot</th>
+                <th>Kos</th>
+                <th>Periode</th>
+                <th>Biaya &amp; Bayar</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="../js/data/config.js"></script>
+  <script src="../js/data/kos-data.js"></script>
+  <script src="../js/modules/sync.js"></script>
+  <script src="../js/modules/storage.js"></script>
+  <script src="../js/modules/auth.js"></script>
+  <script src="../js/modules/ads.js"></script>
+  <script src="../js/modules/favorite.js"></script>
+  <script src="../js/modules/navbar.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/admin/kelola-iklan.js"></script>
+</body>
+</html>

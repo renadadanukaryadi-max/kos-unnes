@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Inbox chat admin KosUNNES untuk membalas pertanyaan mahasiswa.">
+  <title>Inbox Chat — Admin KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/chat.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="admin-sidebar"></div>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1>Inbox Chat Mahasiswa</h1>
+          <p>Balas pertanyaan pengguna secara langsung. Mode demo: data tersimpan di browser ini (real-time antar tab).</p>
+        </div>
+      </div>
+
+      <section class="admin-chat-layout" id="adminChatLayout">
+        <aside class="chat-thread-pane" aria-label="Daftar percakapan">
+          <div class="chat-thread-search">
+            <input type="text" id="chatThreadSearch" class="form-control" placeholder="Cari nama atau kos..." aria-label="Cari percakapan">
+          </div>
+          <div class="chat-thread-list" id="chatThreadList"></div>
+        </aside>
+
+        <div class="chat-conversation-pane">
+          <div class="chat-header" id="adminChatHeader">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button type="button" id="adminChatBackBtn" class="btn btn-outline btn-sm chat-back-btn">
+                <i data-lucide="arrow-left" width="15" height="15" aria-hidden="true"></i>
+              </button>
+              <div class="chat-header-info">
+                <h2 id="activeThreadTitle">Pilih percakapan</h2>
+                <div class="chat-demo-note" id="activeThreadSubtitle">Klik salah satu percakapan di sebelah kiri untuk membaca dan membalas.</div>
+              </div>
+            </div>
+            <a id="activeThreadWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-sm" style="display:none;">
+              <i data-lucide="message-circle" width="15" height="15" aria-hidden="true"></i> Hubungi via WA
+            </a>
+          </div>
+
+          <div id="adminChatMessages" class="chat-messages" aria-live="polite">
+            <div class="empty-state" style="margin:auto; max-width:340px;">
+              <h3>Belum ada percakapan dipilih</h3>
+              <p style="margin-bottom:0;">Pilih percakapan mahasiswa dari daftar di kiri.</p>
+            </div>
+          </div>
+
+          <form id="adminChatForm" class="chat-composer" style="display:none;">
+            <div class="chat-composer-row">
+              <textarea
+                id="adminChatInput"
+                class="form-control"
+                rows="1"
+                maxlength="1000"
+                placeholder="Tulis balasan sebagai admin..."
+                aria-label="Tulis balasan sebagai admin"
+              ></textarea>
+              <button type="submit" id="adminChatSendBtn" class="btn btn-primary" disabled>
+                <i data-lucide="send" width="16" height="16" aria-hidden="true"></i> Kirim
+              </button>
+            </div>
+            <div class="chat-composer-meta">
+              <span>Enter untuk kirim &middot; Shift+Enter baris baru</span>
+              <span id="adminChatCharCount">0 / 1000</span>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="../js/data/config.js"></script>
+  <script src="../js/data/kos-data.js"></script>
+  <script src="../js/modules/sync.js"></script>
+  <script src="../js/modules/storage.js"></script>
+  <script src="../js/modules/auth.js"></script>
+  <script src="../js/modules/chat.js"></script>
+  <script src="../js/modules/favorite.js"></script>
+  <script src="../js/modules/navbar.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/admin/chat.js"></script>
+</body>
+</html>

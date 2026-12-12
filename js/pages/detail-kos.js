@@ -244,6 +244,9 @@ document.addEventListener('DOMContentLoaded', () => {
               <i data-lucide="heart" width="17" height="17" aria-hidden="true"></i>
               <span>${isFav ? 'Tersimpan di Favorit' : 'Tambahkan ke Favorit'}</span>
             </button>
+            <a href="chat.html?kos=${safeId}" class="btn btn-outline">
+              <i data-lucide="message-square" width="17" height="17" aria-hidden="true"></i> Tanya Admin
+            </a>
           </div>
         </div>
 
@@ -266,13 +269,18 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="mobile-sticky-price">${KosUtils.formatRupiah(kos.harga)}<span>/bln</span></div>
         <div class="mobile-sticky-status">${isAvailable ? `${kos.kamarTersedia} kamar tersedia` : 'Kamar penuh'}</div>
       </div>
-      ${
-        isAvailable
-          ? `<a id="mobileBtnPesan" href="pemesanan.html?id=${safeId}&durasi=1" class="btn btn-accent">
-               Pesan Sekarang
-             </a>`
-          : `<button type="button" class="btn btn-outline" disabled>Penuh</button>`
-      }
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a href="chat.html?kos=${safeId}" class="btn btn-outline btn-sm" aria-label="Tanya Admin">
+          <i data-lucide="message-square" width="16" height="16" aria-hidden="true"></i>
+        </a>
+        ${
+          isAvailable
+            ? `<a id="mobileBtnPesan" href="pemesanan.html?id=${safeId}&durasi=1" class="btn btn-accent">
+                 Pesan Sekarang
+               </a>`
+            : `<button type="button" class="btn btn-outline" disabled>Penuh</button>`
+        }
+      </div>
     </div>
   `;
 

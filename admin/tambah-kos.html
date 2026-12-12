@@ -64,17 +64,16 @@
           </div>
 
           <div class="form-field">
-            <label for="kosKamar">Jumlah Kamar Tersedia</label>
-            <input type="number" id="kosKamar" class="form-control" min="0" value="3" required>
+            <label for="kosTotalKamar">Total Kapasitas Kamar</label>
+            <input type="number" id="kosTotalKamar" class="form-control" min="1" value="10" required>
           </div>
 
           <div class="form-field">
-            <label for="kosStatus">Status Ketersediaan Kamar</label>
-            <select id="kosStatus" class="form-select" required>
-              <option value="Tersedia">Tersedia</option>
-              <option value="Terbatas">Terbatas</option>
-              <option value="Penuh">Penuh</option>
-            </select>
+            <label for="kosKamar">Jumlah Kamar Tersedia</label>
+            <input type="number" id="kosKamar" class="form-control" min="0" value="3" required>
+            <div style="margin-top:6px; font-size:0.82rem; color:var(--text-secondary);">
+              Status otomatis: <span id="kosStatusPreview" class="badge badge-available">Tersedia</span>
+            </div>
           </div>
 
           <div class="form-field">
@@ -85,6 +84,16 @@
           <div class="form-field">
             <label for="kosJarakText">Keterangan Jarak</label>
             <input type="text" id="kosJarakText" class="form-control" placeholder="500 m dari Gerbang UNNES" required>
+          </div>
+
+          <div class="form-field">
+            <label for="kosOwnerSelect">Akun Pemilik Kos (Opsional)</label>
+            <select id="kosOwnerSelect" class="form-select">
+              <option value="">-- Belum dihubungkan ke akun --</option>
+            </select>
+            <small style="color:var(--text-muted); font-size:0.78rem; display:block; margin-top:4px;">
+              Jika dipilih, nama &amp; kontak pemilik di bawah terisi otomatis.
+            </small>
           </div>
 
           <div class="form-field">
@@ -166,18 +175,9 @@
           </div>
         </div>
 
-        <div class="admin-form-grid">
-          <div class="form-field">
-            <label for="kosJamAkses">Jam Akses / Jam Malam</label>
-            <input type="text" id="kosJamAkses" class="form-control" value="24 Jam (Akses Kunci Penghuni)">
-          </div>
-          <div class="form-field">
-            <label for="kosPopuler">Tampilkan di Rekomendasi Populer?</label>
-            <select id="kosPopuler" class="form-select">
-              <option value="true">Ya, Tampilkan di Beranda</option>
-              <option value="false">Tidak</option>
-            </select>
-          </div>
+        <div class="form-field">
+          <label for="kosJamAkses">Jam Akses / Jam Malam</label>
+          <input type="text" id="kosJamAkses" class="form-control" value="24 Jam (Akses Kunci Penghuni)">
         </div>
 
         <div class="form-field">
@@ -201,9 +201,12 @@
   </div>
 
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="../js/data/config.js"></script>
   <script src="../js/data/kos-data.js"></script>
+  <script src="../js/modules/sync.js"></script>
   <script src="../js/modules/storage.js"></script>
   <script src="../js/modules/auth.js"></script>
+  <script src="../js/modules/owner.js"></script>
   <script src="../js/modules/favorite.js"></script>
   <script src="../js/modules/navbar.js"></script>
   <script src="../js/main.js"></script>

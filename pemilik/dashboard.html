@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard Pemilik KosUNNES untuk memantau ketersediaan kamar, pesanan masuk, dan riwayat perubahan kamar.">
+  <title>Dashboard Pemilik — KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="owner-sidebar"></div>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1 id="ownerGreeting">Dashboard Pemilik Kos</h1>
+          <p>Ringkasan kos yang Anda kelola, status kamar terkini, dan pesanan masuk (read-only).</p>
+        </div>
+        <div class="admin-topbar-actions">
+          <a href="kelola-kamar.html" class="btn btn-primary btn-sm">
+            <i data-lucide="bed-double" width="16" height="16" aria-hidden="true"></i> Kelola Kamar
+          </a>
+        </div>
+      </div>
+
+      <section class="stats-grid" id="ownerStatsGrid"></section>
+
+      <section class="admin-card">
+        <div class="admin-card-header">
+          <h2>Pesanan Online untuk Kos Anda (Read-only)</h2>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Kos</th>
+                <th>Nama Pemesan</th>
+                <th>Mulai Sewa</th>
+                <th>Durasi</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ownerBookingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-card">
+        <div class="admin-card-header">
+          <h2>5 Riwayat Perubahan Kamar Terakhir</h2>
+          <a href="kelola-kamar.html" class="btn btn-outline-primary btn-sm">Kelola Kamar</a>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Kos</th>
+                <th>Perubahan</th>
+                <th>Alasan &amp; Catatan</th>
+                <th>Oleh</th>
+              </tr>
+            </thead>
+            <tbody id="ownerLogsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="../js/data/config.js"></script>
+  <script src="../js/data/kos-data.js"></script>
+  <script src="../js/modules/sync.js"></script>
+  <script src="../js/modules/storage.js"></script>
+  <script src="../js/modules/auth.js"></script>
+  <script src="../js/modules/owner.js"></script>
+  <script src="../js/modules/favorite.js"></script>
+  <script src="../js/modules/booking.js"></script>
+  <script src="../js/modules/navbar.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/owner/dashboard.js"></script>
+</body>
+</html>

@@ -117,8 +117,53 @@ const AuthModule = {
     return AppStorage.get(this.USERS_KEY, []);
   },
 
+  /**
+   * Menyimpan sesi login. Default ke sessionStorage agar 3 role bisa login bersamaan di tab berbeda.
+   * Jika remember = true, simpan ke localStorage.
+   */
+  setSession(user, remember = false) {
+    this.clearSession();
+    try {
+      const payload = JSON.stringify(user);
+      if (remember) {
+        localStorage.setItem(AppStorage.KEYS.USER, payload);
+      } else {
+        sessionStorage.setItem(AppStorage.KEYS.USER, payload);
+      }
+      return true;
+    } catch (err) {
+      console.warn('Gagal menyimpan sesi login:', err);
+      return false;
+    }
+  },
+
+  /**
+   * Mengambil user sesi aktif: prioritas sessionStorage (per tab), lalu localStorage.
+   */
   getCurrentUser() {
+    try {
+      const tabRaw = sessionStorage.getItem(AppStorage.KEYS.USER);
+      if (tabRaw) return JSON.parse(tabRaw);
+    } catch (err) {
+      // abaikan error parse
+    }
     return AppStorage.get(AppStorage.KEYS.USER, null);
+  },
+
+  /**
+   * Menghapus sesi login dari sessionStorage maupun localStorage.
+   */
+  clearSession() {
+    try {
+      sessionStorage.removeItem(AppStorage.KEYS.USER);
+    } catch (err) {
+      // abaikan
+    }
+    try {
+      localStorage.removeItem(AppStorage.KEYS.USER);
+    } catch (err) {
+      // abaikan
+    }
   },
 
   isLoggedIn() {
@@ -130,12 +175,43 @@ const AuthModule = {
     return Boolean(user && user.role === 'admin');
   },
 
-  requireAdmin(redirectUrl = '../login.html?redirect=admin') {
-    if (!this.isAdmin()) {
+  isOwner() {
+    const user = this.getCurrentUser();
+    return Boolean(user && user.role === 'pemilik');
+  },
+
+  isStudent() {
+    const user = this.getCurrentUser();
+    return Boolean(user && user.role === 'student');
+  },
+
+  /**
+   * Guard halaman berbasis role.
+   */
+  requireRole(roles = [], redirectUrl = '../login.html') {
+    const user = this.getCurrentUser();
+    const allowed = Array.isArray(roles) ? roles : [roles];
+    if (!user || !allowed.includes(user.role)) {
       window.location.replace(redirectUrl);
       return false;
     }
     return true;
+  },
+
+  requireAdmin(redirectUrl = '../login.html?redirect=admin') {
+    return this.requireRole(['admin'], redirectUrl);
+  },
+
+  /**
+   * Mengecek apakah email sudah dipakai oleh akun admin atau user lain (mahasiswa/pemilik).
+   */
+  isEmailTaken(email, excludeUserId = null) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    if (this.ADMIN_ACCOUNTS.some((a) => a.email === normalizedEmail)) return true;
+    const users = this.getUsers();
+    return users.some(
+      (u) => u.email === normalizedEmail && (!excludeUserId || u.id !== excludeUserId)
+    );
   },
 
   register({ nama, email, whatsapp, password }) {
@@ -148,8 +224,7 @@ const AuthModule = {
     }
 
     const users = this.getUsers();
-    const isAdminEmail = this.ADMIN_ACCOUNTS.some((a) => a.email === normalizedEmail);
-    if (isAdminEmail || users.some((u) => u.email === normalizedEmail)) {
+    if (this.isEmailTaken(normalizedEmail)) {
       return { ok: false, message: 'Email sudah terdaftar. Silakan masuk.' };
     }
 
@@ -159,7 +234,8 @@ const AuthModule = {
       email: normalizedEmail,
       whatsapp: whatsapp.trim(),
       passwordHash: this.hashPassword(normalizedEmail, password),
-      role: 'student'
+      role: 'student',
+      createdAt: new Date().toISOString()
     };
 
     AppStorage.set(this.USERS_KEY, [...users, newUser]);
@@ -170,11 +246,11 @@ const AuthModule = {
       whatsapp: newUser.whatsapp,
       role: 'student'
     };
-    AppStorage.set(AppStorage.KEYS.USER, sessionUser);
+    this.setSession(sessionUser, false);
     return { ok: true, user: sessionUser };
   },
 
-  login(email, password) {
+  login(email, password, remember = false) {
     const normalizedEmail = email.trim().toLowerCase();
     const inputHash = this.hashPassword(normalizedEmail, password);
 
@@ -190,11 +266,11 @@ const AuthModule = {
         whatsapp: adminFound.whatsapp,
         role: 'admin'
       };
-      AppStorage.set(AppStorage.KEYS.USER, sessionAdmin);
+      this.setSession(sessionAdmin, remember);
       return { ok: true, user: sessionAdmin };
     }
 
-    // Cek akun Mahasiswa (mendukung Gmail, email UNNES, atau domain lainnya)
+    // Cek akun Mahasiswa & Pemilik Kos
     const users = this.getUsers();
     const found = users.find((u) => {
       if (u.email !== normalizedEmail) return false;
@@ -206,6 +282,13 @@ const AuthModule = {
       return { ok: false, message: 'Email atau password tidak sesuai.' };
     }
 
+    if (found.role === 'pemilik' && found.aktif === false) {
+      return {
+        ok: false,
+        message: 'Akun pemilik ini sedang dinonaktifkan. Silakan hubungi Admin KosUNNES.'
+      };
+    }
+
     const sessionUser = {
       id: found.id,
       nama: found.nama,
@@ -213,7 +296,7 @@ const AuthModule = {
       whatsapp: found.whatsapp,
       role: found.role || 'student'
     };
-    AppStorage.set(AppStorage.KEYS.USER, sessionUser);
+    this.setSession(sessionUser, remember);
     return { ok: true, user: sessionUser };
   },
 
@@ -245,6 +328,13 @@ const AuthModule = {
       return {
         ok: false,
         message: 'Email tidak ditemukan. Pastikan Anda sudah mendaftar terlebih dahulu.'
+      };
+    }
+
+    if (user.role === 'pemilik') {
+      return {
+        ok: false,
+        message: 'Akun pemilik kos tidak dapat direset mandiri. Hubungi admin untuk reset kata sandi.'
       };
     }
 
@@ -331,6 +421,6 @@ const AuthModule = {
   },
 
   logout() {
-    localStorage.removeItem(AppStorage.KEYS.USER);
+    this.clearSession();
   }
 };

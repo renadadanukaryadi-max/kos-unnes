@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kelola akun pemilik kos, relasi properti kos, reset password, dan status aktif pada panel admin KosUNNES.">
+  <title>Kelola Pemilik Kos — Admin KosUNNES</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="admin-sidebar"></div>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1>Kelola Akun Pemilik Kos</h1>
+          <p>Buat akun pemilik untuk kos yang bekerja sama agar pemilik dapat memperbarui ketersediaan kamar offline.</p>
+        </div>
+        <div class="admin-topbar-actions">
+          <button type="button" id="toggleOwnerFormBtn" class="btn btn-primary btn-sm">
+            <i data-lucide="user-plus" width="16" height="16" aria-hidden="true"></i> Buat Akun Pemilik
+          </button>
+        </div>
+      </div>
+
+      <!-- Kartu Kredensial Sekali Tampil -->
+      <section id="credentialCard" class="admin-card" style="display:none; border-left: 4px solid var(--gold); background: #fffdf5;" aria-live="polite">
+        <div class="admin-card-header">
+          <h2 id="credentialCardTitle">Kredensial Akun Pemilik</h2>
+          <button type="button" id="closeCredentialBtn" class="btn btn-outline btn-sm">Tutup</button>
+        </div>
+        <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:12px;">
+          Simpan atau kirim kredensial ini sekarang. Demi keamanan, kata sandi awal <strong>tidak akan ditampilkan lagi</strong> setelah kartu ini ditutup.
+        </p>
+        <div id="credentialContent" style="background:#ffffff; border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:14px; font-size:0.9rem; margin-bottom:14px;"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="copyCredentialBtn" class="btn btn-outline-primary btn-sm">
+            <i data-lucide="copy" width="15" height="15" aria-hidden="true"></i> Salin Kredensial
+          </button>
+          <a id="sendCredentialWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-sm">
+            <i data-lucide="message-circle" width="15" height="15" aria-hidden="true"></i> Kirim via WhatsApp
+          </a>
+        </div>
+      </section>
+
+      <!-- Form Buat / Edit Akun Pemilik -->
+      <section id="ownerFormCard" class="admin-card" style="display:none;">
+        <div class="admin-card-header">
+          <h2 id="ownerFormTitle">Buat Akun Pemilik Baru</h2>
+          <button type="button" id="cancelOwnerFormBtn" class="btn btn-outline btn-sm">Batal</button>
+        </div>
+        <div id="ownerFormError" class="admin-inline-error" role="alert" style="display:none;"></div>
+        <form id="ownerForm">
+          <input type="hidden" id="ownerEditId">
+          <div class="admin-form-grid">
+            <div class="form-field">
+              <label for="ownerNama">Nama Lengkap Pemilik</label>
+              <input type="text" id="ownerNama" class="form-control" placeholder="Contoh: Ibu Siti Rahmawati" required>
+            </div>
+            <div class="form-field">
+              <label for="ownerEmail">Email Login</label>
+              <input type="email" id="ownerEmail" class="form-control" placeholder="pemilik.harmoni@kosunnes.id" required>
+            </div>
+            <div class="form-field">
+              <label for="ownerWhatsapp">Nomor WhatsApp</label>
+              <input type="tel" id="ownerWhatsapp" class="form-control" placeholder="0812xxxxxxxx" required>
+            </div>
+            <div class="form-field" id="ownerPasswordField">
+              <label for="ownerPassword">Password Awal</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="ownerPassword" class="form-control" minlength="6" placeholder="Minimal 6 karakter">
+                <button type="button" id="generatePassBtn" class="btn btn-outline btn-sm">Generate</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-top: 12px; margin-bottom: 18px;">
+            <label>Pilih Kos yang Dimiliki</label>
+            <p class="admin-photo-hint">Satu pemilik dapat mengelola lebih dari satu kos. Kos yang sudah terhubung ke pemilik lain diberi tanda peringatan.</p>
+            <div id="ownerKosCheckboxes" class="admin-facility-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));"></div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" id="ownerSubmitBtn" class="btn btn-primary btn-sm">
+              <i data-lucide="save" width="15" height="15" aria-hidden="true"></i> Simpan Akun Pemilik
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tabel Daftar Pemilik -->
+      <section class="admin-card">
+        <div class="admin-card-header">
+          <h2 id="ownerCountTitle">Daftar Pemilik (0)</h2>
+          <div style="width:260px; max-width:100%;">
+            <input type="text" id="ownerSearchInput" class="form-control" placeholder="Cari nama atau email..." aria-label="Cari akun pemilik">
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Pemilik</th>
+                <th>WhatsApp</th>
+                <th>Kos yang Dimiliki</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kelolaPemilikBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="../js/data/config.js"></script>
+  <script src="../js/data/kos-data.js"></script>
+  <script src="../js/modules/sync.js"></script>
+  <script src="../js/modules/storage.js"></script>
+  <script src="../js/modules/auth.js"></script>
+  <script src="../js/modules/owner.js"></script>
+  <script src="../js/modules/favorite.js"></script>
+  <script src="../js/modules/navbar.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/admin/kelola-pemilik.js"></script>
+</body>
+</html>

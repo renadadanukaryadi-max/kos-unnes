@@ -1,10 +1,55 @@
 /**
- * Logika halaman Simulasi Pemesanan Kos (pemesanan.html).
+ * Logika halaman Pemesanan Kos (pemesanan.html).
+ * Alur 2 langkah: 1) Isi form -> 2) Tinjau & Konfirmasi -> Buat booking + buka WhatsApp Admin.
+ * Wajib login sebagai akun mahasiswa.
  */
 document.addEventListener('DOMContentLoaded', () => {
   NavbarModule.render('cari');
 
   const container = document.getElementById('pemesananContainer');
+  const params = new URLSearchParams(window.location.search);
+  const paramId = params.get('id');
+  const paramDurasi = params.get('durasi');
+
+  const currentUser = AuthModule.getCurrentUser();
+
+  // Wajib login sebagai mahasiswa
+  if (!currentUser) {
+    const loginParams = new URLSearchParams({ redirect: 'pemesanan' });
+    if (paramId) loginParams.set('id', paramId);
+    if (paramDurasi) loginParams.set('durasi', paramDurasi);
+    const loginUrl = `login.html?${loginParams.toString()}`;
+
+    container.innerHTML = `
+      <div class="empty-state" style="margin: 32px 0 56px;">
+        <div class="empty-state-icon"><i data-lucide="lock" width="26" height="26" aria-hidden="true"></i></div>
+        <h3>Masuk terlebih dahulu untuk memesan</h3>
+        <p>Pemesanan kos memerlukan akun mahasiswa agar riwayat pesanan dan konfirmasi ke Admin tercatat dengan aman.</p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <a href="${KosUtils.escapeHTML(loginUrl)}" class="btn btn-primary">Masuk Akun</a>
+          <a href="register.html" class="btn btn-outline">Daftar Akun Baru</a>
+        </div>
+      </div>
+    `;
+    KosUtils.refreshIcons();
+    return;
+  }
+
+  if (currentUser.role !== 'student') {
+    container.innerHTML = `
+      <div class="empty-state" style="margin: 32px 0 56px;">
+        <div class="empty-state-icon"><i data-lucide="shield-alert" width="26" height="26" aria-hidden="true"></i></div>
+        <h3>Akun ${KosUtils.escapeHTML(currentUser.role)} tidak dapat memesan kos</h3>
+        <p>Silakan gunakan akun mahasiswa untuk melakukan pemesanan kamar.</p>
+        <a href="${currentUser.role === 'admin' ? 'admin/dashboard.html' : 'pemilik/dashboard.html'}" class="btn btn-primary btn-sm">
+          Kembali ke Panel
+        </a>
+      </div>
+    `;
+    KosUtils.refreshIcons();
+    return;
+  }
+
   const form = document.getElementById('bookingForm');
   const errorBox = document.getElementById('bookingError');
   const guestBanner = document.getElementById('guestAuthBanner');
@@ -27,8 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sumDurasi = document.getElementById('sumDurasi');
   const sumTotalBiaya = document.getElementById('sumTotalBiaya');
 
-  const allKos = AppStorage.getKosList();
-  const availableKos = allKos.filter((k) => k.kamarTersedia > 0);
+  const availableKos = AppStorage.getKosList().filter((k) => Number(k.kamarTersedia) > 0);
 
   if (availableKos.length === 0) {
     container.innerHTML = `
@@ -50,11 +94,6 @@ document.addEventListener('DOMContentLoaded', () => {
     )
     .join('');
 
-  // Pre-fill dari query string
-  const params = new URLSearchParams(window.location.search);
-  const paramId = params.get('id');
-  const paramDurasi = params.get('durasi');
-
   if (paramId && availableKos.some((k) => k.id === paramId)) {
     kosSelect.value = paramId;
   }
@@ -62,22 +101,20 @@ document.addEventListener('DOMContentLoaded', () => {
     durasiSelect.value = paramDurasi;
   }
 
-  // Tanggal lokal (min hari ini, default besok)
   tanggalInput.min = KosUtils.getLocalDateString(0);
   tanggalInput.value = KosUtils.getLocalDateString(1);
 
-  const currentUser = AuthModule.getCurrentUser();
-  if (currentUser) {
-    namaInput.value = currentUser.nama || '';
-    waInput.value = currentUser.whatsapp || '';
-    emailInput.value = currentUser.email || '';
-    if (guestBanner) guestBanner.style.display = 'none';
-  } else if (guestBanner) {
-    guestBanner.style.display = 'flex';
-  }
+  namaInput.value = currentUser.nama || '';
+  waInput.value = currentUser.whatsapp || '';
+  emailInput.value = currentUser.email || '';
+  if (guestBanner) guestBanner.style.display = 'none';
+
+  const originalLayout = container.querySelector('.booking-layout');
+  let reviewCardEl = null;
 
   function getSelectedKos() {
-    return availableKos.find((k) => k.id === kosSelect.value) || availableKos[0];
+    const freshList = AppStorage.getKosList().filter((k) => Number(k.kamarTersedia) > 0);
+    return freshList.find((k) => k.id === kosSelect.value) || availableKos.find((k) => k.id === kosSelect.value) || availableKos[0];
   }
 
   function showError(msg) {
@@ -128,6 +165,148 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  function renderSuccessScreen(booking, waLink) {
+    container.innerHTML = `
+      <div class="booking-success-card">
+        <div class="booking-success-icon">
+          <i data-lucide="clock" width="34" height="34" aria-hidden="true"></i>
+        </div>
+        <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Menunggu ACC Admin</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 22px;">
+          Pesanan Anda untuk <strong>${KosUtils.escapeHTML(booking.namaKos)}</strong> dengan kode <strong>${KosUtils.escapeHTML(booking.id)}</strong> telah tersimpan. Silakan kirim pesan konfirmasi ke WhatsApp Admin bila tab belum terbuka otomatis.
+        </p>
+
+        <div class="booking-note" style="text-align:left; margin-top:0; margin-bottom:18px;">
+          <strong>3 Langkah Berikutnya:</strong>
+          <ol style="list-style: decimal; padding-left: 20px; margin-top: 6px; font-size:0.88rem;">
+            <li>Kirim pesan konfirmasi pesanan ke WhatsApp Admin KosUNNES.</li>
+            <li>Admin memeriksa ketersediaan kamar dan melakukan ACC melalui WhatsApp.</li>
+            <li>Status pesanan Anda di halaman Riwayat otomatis berubah menjadi <strong>Dikonfirmasi</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="summary-rows" style="text-align:left; background: var(--bg-body); padding: 18px; border-radius: var(--radius-md); margin-bottom: 24px;">
+          <div class="summary-row"><span>Kode Pesanan</span><strong>${KosUtils.escapeHTML(booking.id)}</strong></div>
+          <div class="summary-row"><span>Nama Pemesan</span><strong>${KosUtils.escapeHTML(booking.namaPemesan)}</strong></div>
+          <div class="summary-row"><span>Nomor WhatsApp</span><strong>${KosUtils.escapeHTML(booking.whatsapp)}</strong></div>
+          <div class="summary-row"><span>Email</span><strong>${KosUtils.escapeHTML(booking.email)}</strong></div>
+          <div class="summary-row"><span>Tanggal Mulai</span><strong>${KosUtils.escapeHTML(booking.tanggalMulai)}</strong></div>
+          <div class="summary-row"><span>Durasi Sewa</span><strong>${booking.durasi} Bulan</strong></div>
+          <div class="summary-row"><span>Total Estimasi</span><strong>${KosUtils.formatRupiah(booking.totalBiaya)}</strong></div>
+          <div class="summary-row"><span>Status</span><span class="badge badge-limited">${KosUtils.escapeHTML(booking.status)}</span></div>
+        </div>
+
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <a href="${KosUtils.escapeHTML(waLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-accent">
+            <i data-lucide="message-circle" width="17" height="17" aria-hidden="true"></i> Buka WhatsApp Admin Lagi
+          </a>
+          <a href="chat.html?kos=${encodeURIComponent(booking.kosId)}" class="btn btn-outline-primary">
+            <i data-lucide="message-square" width="17" height="17" aria-hidden="true"></i> Chat dengan Admin
+          </a>
+          <a href="riwayat.html" class="btn btn-primary">Riwayat Pemesanan</a>
+        </div>
+      </div>
+    `;
+    KosUtils.refreshIcons();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showReviewStep(kos, draft) {
+    if (originalLayout) originalLayout.style.display = 'none';
+    if (reviewCardEl) reviewCardEl.remove();
+
+    const durasiBulan = Number(draft.durasi) || 1;
+    const total = kos.harga * durasiBulan;
+
+    reviewCardEl = document.createElement('div');
+    reviewCardEl.className = 'booking-success-card';
+    reviewCardEl.style.textAlign = 'left';
+    reviewCardEl.innerHTML = `
+      <div style="margin-bottom: 18px;">
+        <span class="badge badge-putra" style="margin-bottom: 8px;">Langkah 2 dari 2</span>
+        <h2 style="font-size: 1.4rem; margin-bottom: 4px;">Tinjau &amp; Konfirmasi ke Admin</h2>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          Pastikan seluruh data pemesanan sudah benar sebelum mengirim konfirmasi ke WhatsApp Admin KosUNNES.
+        </p>
+      </div>
+
+      <div id="reviewErrorBox" class="auth-error" style="display:none; margin-bottom:14px;"></div>
+
+      <div class="booking-note" style="margin-top:0; margin-bottom:18px;">
+        <strong>Alur konfirmasi 3 langkah:</strong> Data pesanan disimpan &rarr; WhatsApp Admin terbuka dengan rincian otomatis &rarr; Admin ACC pesanan &amp; stok kamar diperbarui.
+      </div>
+
+      <div class="summary-rows" style="background: var(--bg-body); padding: 18px; border-radius: var(--radius-md); margin-bottom: 22px;">
+        <div class="summary-row"><span>Kos</span><strong>${KosUtils.escapeHTML(kos.nama)} (${KosUtils.escapeHTML(kos.lokasi)})</strong></div>
+        <div class="summary-row"><span>Pemilik / Pengelola</span><strong>${KosUtils.escapeHTML(kos.pemilik?.nama || '-')}</strong></div>
+        <div class="summary-row"><span>Harga Sewa / Bulan</span><strong>${KosUtils.formatRupiah(kos.harga)}</strong></div>
+        <div class="summary-row"><span>Nama Pemesan</span><strong>${KosUtils.escapeHTML(draft.namaPemesan)}</strong></div>
+        <div class="summary-row"><span>WhatsApp</span><strong>${KosUtils.escapeHTML(draft.whatsapp)}</strong></div>
+        <div class="summary-row"><span>Email</span><strong>${KosUtils.escapeHTML(draft.email)}</strong></div>
+        <div class="summary-row"><span>Tanggal Mulai Sewa</span><strong>${KosUtils.escapeHTML(draft.tanggalMulai)}</strong></div>
+        <div class="summary-row"><span>Durasi Sewa</span><strong>${durasiBulan} Bulan</strong></div>
+        <div class="summary-row"><span>Catatan</span><strong>${KosUtils.escapeHTML(draft.catatan || '-')}</strong></div>
+        <div class="summary-row" style="border-top:1px solid var(--border-color); padding-top:10px; margin-top:6px;">
+          <span>Total Estimasi</span>
+          <strong style="font-size:1.15rem; color:var(--deep-blue);">${KosUtils.formatRupiah(total)}</strong>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:flex-end;">
+        <button type="button" id="backToEditBtn" class="btn btn-outline btn-lg">Ubah Data</button>
+        <button type="button" id="confirmToWaBtn" class="btn btn-accent btn-lg">
+          <i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i>
+          Konfirmasi &amp; Kirim ke Admin via WhatsApp
+        </button>
+      </div>
+    `;
+
+    container.appendChild(reviewCardEl);
+    KosUtils.refreshIcons();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    document.getElementById('backToEditBtn').addEventListener('click', () => {
+      reviewCardEl.remove();
+      reviewCardEl = null;
+      if (originalLayout) originalLayout.style.display = '';
+    });
+
+    document.getElementById('confirmToWaBtn').addEventListener('click', () => {
+      const reviewErr = document.getElementById('reviewErrorBox');
+      reviewErr.style.display = 'none';
+
+      const res = BookingModule.create(
+        {
+          kos,
+          namaPemesan: draft.namaPemesan,
+          whatsapp: draft.whatsapp,
+          email: draft.email,
+          tanggalMulai: draft.tanggalMulai,
+          durasi: draft.durasi,
+          catatan: draft.catatan
+        },
+        currentUser
+      );
+
+      if (!res.ok) {
+        reviewErr.textContent = res.message;
+        reviewErr.style.display = 'block';
+        return;
+      }
+
+      const booking = res.booking;
+      const adminWa = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ADMIN_WA) || '6281200001001';
+      const waMsg = BookingModule.buildAdminWaMessage(booking);
+      const waLink = KosUtils.buildWaLink(adminWa, waMsg);
+
+      // Buka WhatsApp admin dalam handler klik yang sama agar tidak diblokir popup blocker
+      window.open(waLink, '_blank', 'noopener,noreferrer');
+
+      KosUtils.showToast('Pesanan disimpan. Melanjutkan ke WhatsApp Admin...');
+      renderSuccessScreen(booking, waLink);
+    });
+  }
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     clearError();
@@ -139,54 +318,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const kos = getSelectedKos();
-    if (!kos) return;
-
-    const res = BookingModule.create({
-      kos,
-      namaPemesan: namaInput.value,
-      whatsapp: waInput.value,
-      email: emailInput.value,
-      tanggalMulai: tanggalInput.value,
-      durasi: durasiSelect.value,
-      catatan: catatanInput.value
-    });
-
-    if (!res.ok) {
-      showError(res.message);
+    if (!kos) {
+      showError('Kos yang dipilih tidak lagi tersedia.');
       return;
     }
 
-    const booking = res.booking;
-    container.innerHTML = `
-      <div class="booking-success-card">
-        <div class="booking-success-icon">
-          <i data-lucide="check-circle-2" width="34" height="34" aria-hidden="true"></i>
-        </div>
-        <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Pemesanan Berhasil Disimulasikan!</h2>
-        <p style="color: var(--text-secondary); margin-bottom: 22px;">
-          Pesanan Anda untuk <strong>${KosUtils.escapeHTML(booking.namaKos)}</strong> dengan kode <strong>${KosUtils.escapeHTML(booking.id)}</strong> telah tersimpan dalam riwayat simulasi.
-        </p>
-
-        <div class="summary-rows" style="text-align:left; background: var(--bg-body); padding: 18px; border-radius: var(--radius-md); margin-bottom: 24px;">
-          <div class="summary-row"><span>Nama Pemesan</span><strong>${KosUtils.escapeHTML(booking.namaPemesan)}</strong></div>
-          <div class="summary-row"><span>Nomor WhatsApp</span><strong>${KosUtils.escapeHTML(booking.whatsapp)}</strong></div>
-          <div class="summary-row"><span>Email</span><strong>${KosUtils.escapeHTML(booking.email)}</strong></div>
-          <div class="summary-row"><span>Tanggal Mulai</span><strong>${KosUtils.escapeHTML(booking.tanggalMulai)}</strong></div>
-          <div class="summary-row"><span>Durasi Sewa</span><strong>${booking.durasi} Bulan</strong></div>
-          <div class="summary-row"><span>Total Estimasi</span><strong>${KosUtils.formatRupiah(booking.totalBiaya)}</strong></div>
-          <div class="summary-row"><span>Status</span><span class="badge badge-limited">${KosUtils.escapeHTML(booking.status)}</span></div>
-        </div>
-
-        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-          <a href="riwayat.html" class="btn btn-primary">Lihat Riwayat Pemesanan</a>
-          <a href="cari-kos.html" class="btn btn-outline">Cari Kos Lain</a>
-        </div>
-      </div>
-    `;
-
-    KosUtils.showToast('Pemesanan berhasil disimulasikan!');
-    KosUtils.refreshIcons();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showReviewStep(kos, {
+      namaPemesan: namaInput.value.trim(),
+      whatsapp: waInput.value.trim(),
+      email: emailInput.value.trim(),
+      tanggalMulai: tanggalInput.value,
+      durasi: durasiSelect.value,
+      catatan: catatanInput.value.trim()
+    });
   });
 
   updateSummary();
