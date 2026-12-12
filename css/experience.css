@@ -491,6 +491,48 @@ a { text-underline-offset: 3px; }
 .kos-card-promo-icon { border-radius: 8px; background: var(--kx-lime); color: var(--kx-ink); }
 .top-ads-carousel-controls { margin-top: 20px; }
 
+/* One hero sequence: copy first, location decision second, search action last. */
+@media(prefers-reduced-motion:no-preference) {
+  .hero-copy .hero-kicker { animation: heroItemIn 560ms var(--kx-ease) 50ms both; }
+  .hero-copy .hero-title { animation: heroItemIn 720ms var(--kx-ease) 110ms both; }
+  .hero-copy .hero-subtitle { animation: heroItemIn 660ms var(--kx-ease) 190ms both; }
+  .hero-copy .hero-proofline { animation: heroItemIn 620ms var(--kx-ease) 270ms both; }
+  .hero-area-panel { animation: heroPanelIn 820ms var(--kx-ease) 160ms both; }
+  .hero-search-card { animation: heroSearchIn 760ms var(--kx-ease) 330ms both; }
+}
+@keyframes heroItemIn {
+  from { opacity: 0; transform: translate3d(0,20px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@keyframes heroPanelIn {
+  from { opacity: 0; transform: translate3d(18px,12px,0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+}
+@keyframes heroSearchIn {
+  from { opacity: 0; transform: translate3d(0,22px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+
+/* Section reveals are enabled only after the observer is attached successfully. */
+html.kx-motion-ready [data-kx-reveal] {
+  opacity: 0;
+  transform: translate3d(0,22px,0);
+  transition: opacity 620ms var(--kx-ease), transform 620ms var(--kx-ease);
+  transition-delay: var(--kx-stagger,0ms);
+  will-change: opacity,transform;
+}
+html.kx-motion-ready [data-kx-reveal].is-in-view {
+  opacity: 1;
+  transform: translate3d(0,0,0);
+  will-change: auto;
+}
+html.kx-motion-ready [data-kx-reveal="card"] {
+  transform: translate3d(0,26px,0) scale(.985);
+}
+html.kx-motion-ready [data-kx-reveal="card"].is-in-view {
+  transform: translate3d(0,0,0) scale(1);
+}
+
 /* Section and page transitions. Content remains visible until observer is ready. */
 html.motion-ready [data-motion-reveal] {
   opacity: 0;
@@ -644,7 +686,8 @@ html.motion-ready [data-motion-reveal="card"].is-in-view { transform: translate3
 @media(prefers-reduced-motion:reduce) {
   html.motion-ready [data-motion-reveal],
   html.motion-ready [data-motion-reveal].is-in-view { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .hero-copy,.hero-area-panel,.hero-search-card { animation: none !important; }
+  .hero-copy .hero-kicker,.hero-copy .hero-title,.hero-copy .hero-subtitle,.hero-copy .hero-proofline,.hero-area-panel,.hero-search-card { animation: none !important; }
+  html.kx-motion-ready [data-kx-reveal],html.kx-motion-ready [data-kx-reveal].is-in-view { opacity: 1 !important; transform: none !important; transition: none !important; }
   .hero-area-detail.is-swapping { animation: none !important; }
   .hero-area-tab.is-active::before { animation: none !important; }
   .kos-card,.kos-card-media img,.btn,.hero-area-tab,.hero-area-cta svg { transition: none !important; }
