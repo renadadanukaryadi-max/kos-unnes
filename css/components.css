@@ -205,29 +205,6 @@
   cursor: pointer;
 }
 
-.kos-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--grad-yellow-blue);
-  opacity: 0;
-  transition: opacity 0.22s ease;
-  z-index: 3;
-}
-
-.kos-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-  border-color: rgba(9, 91, 175, 0.28);
-}
-
-.kos-card:hover::before {
-  opacity: 1;
-}
-
 .kos-card-media {
   position: relative;
   aspect-ratio: 16 / 10;
@@ -241,10 +218,6 @@
   height: 100%;
   object-fit: cover;
   transition: transform 0.35s ease;
-}
-
-.kos-card:hover .kos-card-media img {
-  transform: scale(1.04);
 }
 
 .kos-card-badges {

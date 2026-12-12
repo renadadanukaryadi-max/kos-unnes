@@ -95,10 +95,13 @@
             </div>
             <div class="filter-price-slider">
               <div class="filter-price-slider-meta">
-                <label for="filterPriceRange">Batas harga maksimum</label>
+                <label>Rentang harga yang dicari</label>
                 <strong id="filterPriceRangeLabel">Semua harga</strong>
               </div>
-              <input type="range" id="filterPriceRange" min="0" max="1500000" step="50000" value="1500000" aria-label="Batas harga maksimum">
+              <div class="price-range-control" id="priceRangeControl">
+                <input type="range" id="minPriceRange" min="0" max="1500000" step="50000" value="0" aria-label="Harga minimum">
+                <input type="range" id="maxPriceRange" min="0" max="1500000" step="50000" value="1500000" aria-label="Harga maksimum">
+              </div>
             </div>
           </div>
 
@@ -143,6 +146,10 @@
               <input type="checkbox" id="filterTersedia">
               <span>Hanya tampilkan kamar tersedia</span>
             </label>
+          </div>
+          <div class="mobile-filter-footer">
+            <span id="mobileFilterResultCount" aria-live="polite">0 kos ditemukan</span>
+            <button type="button" class="btn btn-primary btn-sm" id="applyMobileFiltersBtn">Gunakan filter</button>
           </div>
         </aside>
 

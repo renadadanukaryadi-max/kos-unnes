@@ -203,30 +203,42 @@ ul, ol {
 }
 
 /* Scroll Reveal & Motion Primitives */
+.reveal-on-scroll,
+.reveal-stagger > * {
+  opacity: 1;
+  transform: none;
+}
+
 .reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(var(--offset-md));
   transition: opacity var(--dur-section) var(--ease-out),
     transform var(--dur-section) var(--ease-out);
+}
+
+.reveal-stagger > * {
+  transition: opacity var(--dur-section) var(--ease-out),
+    transform var(--dur-section) var(--ease-out);
+}
+
+html.motion-reveal-ready .reveal-on-scroll:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(var(--offset-md));
   will-change: opacity, transform;
+}
+
+html.motion-reveal-ready .reveal-stagger:not(.is-visible) > * {
+  opacity: 0;
+  transform: translateY(var(--offset-sm));
 }
 
 .reveal-on-scroll.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   will-change: auto;
-}
-
-.reveal-stagger > * {
-  opacity: 0;
-  transform: translateY(var(--offset-sm));
-  transition: opacity var(--dur-section) var(--ease-out),
-    transform var(--dur-section) var(--ease-out);
 }
 
 .reveal-stagger.is-visible > * {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 .reveal-stagger.is-visible > *:nth-child(1) { transition-delay: 40ms; }

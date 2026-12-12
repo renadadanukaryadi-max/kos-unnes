@@ -485,7 +485,7 @@ const KosUtils = {
       ? `<span class="badge badge-sponsored" title="Slot promosi berbayar">Iklan</span>`
       : '';
     const discoveryActions = options.enableDiscoveryActions
-      ? '<div class="kos-card-actions">' +
+      ? '<div class="kos-card-tools">' +
         '<button type="button" class="kos-card-action" data-quickview-id="' + this.escapeHTML(kos.id) + '" aria-label="Lihat pratinjau ' + safeName + '">' +
           '<i data-lucide="eye" width="15" height="15" aria-hidden="true"></i><span>Pratinjau</span></button>' +
         '<button type="button" class="kos-card-action kos-card-compare" data-compare-id="' + this.escapeHTML(kos.id) + '" aria-pressed="false">' +
@@ -512,7 +512,6 @@ const KosUtils = {
           >
             <i data-lucide="heart" width="18" height="18" aria-hidden="true"></i>
           </button>
-          ${discoveryActions}
         </div>
 
         <div class="kos-card-body">
@@ -537,6 +536,8 @@ const KosUtils = {
           <div class="kos-card-facilities">
             ${facilitiesHtml}
           </div>
+
+          ${discoveryActions}
 
           <div class="kos-card-footer">
             <div class="kos-card-price">
