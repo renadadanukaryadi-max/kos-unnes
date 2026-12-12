@@ -41,7 +41,7 @@
   box-shadow: 0 6px 14px rgba(6, 42, 120, 0.28);
 }
 
-/* Accent CTA — Gradient 02 (#EEDD55 -> #E9AD17) with High-Contrast Navy Text */
+/* Accent CTA — restrained lime accent, with deep-teal text contrast */
 .btn-accent {
   background: var(--grad-gold);
   color: var(--navy);
@@ -103,18 +103,18 @@
 }
 
 .badge-putra {
-  background-color: #e6effa;
-  color: var(--deep-blue);
+  background-color: #E7EEE8;
+  color: var(--blue);
 }
 
 .badge-putri {
-  background-color: #fce7f3;
-  color: #9d174d;
+  background-color: #EEF2E9;
+  color: #39594D;
 }
 
 .badge-campur {
-  background-color: #fcf6cc;
-  color: #7c5200;
+  background-color: #EEF4D5;
+  color: #435600;
 }
 
 .badge-available {
@@ -152,7 +152,7 @@
 }
 
 .kos-card-promo {
-  background: linear-gradient(180deg, #fffdf5 0%, #f8fafc 100%);
+  background: var(--gradient-1);
   border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 28px 22px;
@@ -251,7 +251,7 @@
 }
 
 .kos-card-fav:hover {
-  color: #e11d48;
+  color: #B34045;
   transform: scale(1.08);
   background-color: #ffffff;
 }
@@ -261,12 +261,12 @@
 }
 
 .kos-card-fav.active {
-  color: #e11d48;
-  background-color: #fff1f2;
+  color: #B34045;
+  background-color: var(--danger-soft);
 }
 
 .kos-card-fav.active svg {
-  fill: #e11d48;
+  fill: #B34045;
 }
 
 .kos-card-body {
@@ -506,7 +506,7 @@ textarea.form-control {
 }
 
 .toast-info svg {
-  color: #93c5fd;
+  color: #B7D9D4;
 }
 
 .toast-close {
@@ -545,7 +545,7 @@ textarea.form-control {
 .form-field.is-invalid .form-control,
 .form-field.is-invalid .form-select {
   border-color: var(--danger);
-  background-color: #fffafa;
+  background-color: #FFFAF8;
 }
 
 .form-field.is-invalid .form-control:focus,
@@ -862,7 +862,7 @@ textarea.form-control {
 }
 
 .lightbox-caption {
-  color: #e2e8f0;
+  color: #E2EAE4;
   font-size: 0.88rem;
   text-align: center;
 }
