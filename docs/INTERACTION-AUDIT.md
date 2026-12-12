@@ -15,6 +15,14 @@ The active system uses deep teal (#062738), mineral teal (#00484F), controlled l
 - Owner room availability updates and room-change history.
 - AppSync/localStorage tab synchronization only. This prototype does not provide cloud or cross-device synchronization.
 
+## Property discovery and detail refinement
+- Property cards now prioritize location/distance, a short real description, up to three actual facility labels, review data only when a positive review count exists, and an availability meter derived from kamarTersedia/totalKamar.
+- Cards use a focused image caption and clearer price/action footer. The listing renderer does not fabricate ratings when review fields are absent.
+- Search grid/list modes keep the same card content and action hooks.
+- Detail gallery includes an image position counter and explicit previous/next controls in addition to thumbnails, keyboard-accessible lightbox and touch swipe.
+- The booking panel shows an accessible availability progress meter based on current room counts before the booking action.
+- No booking/payment logic or room data has been changed.
+
 ## Visual system and experience refresh
 - Homepage discovery hero uses a high-contrast split layout, animated copy sequence, and an interactive six-area selector. Selecting an area updates its live catalogue count, nearest campus gate, estimated travel time, rent range, and search CTA from the existing datasets.
 - Search remains connected to the existing query/URL flow; hero controls retain their IDs and event handlers.
