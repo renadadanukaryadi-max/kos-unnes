@@ -76,6 +76,13 @@ The active system uses deep teal (#062738), mineral teal (#00484F), controlled l
 - Small viewports down to 360px receive narrower card actions, area selector and sticky CTA sizing. Hover-only lift/zoom behavior is disabled on coarse pointers to avoid sticky hover states.
 - No route, storage, booking, authentication, room-availability or WhatsApp business logic was changed.
 
+
+## Stage 5 — quality hardening and repeatable QA
+- Added `scripts/verify-project.js`, a dependency-free Node.js static verifier. It checks JavaScript syntax, CSS brace balance, duplicate static HTML IDs, missing local script/stylesheet references, and the load order of `experience-motion.js` relative to `interactions.js` on pages using `experience.css`.
+- Added `docs/MANUAL-QA-CHECKLIST.md` for viewport, functional regression, keyboard/accessibility, role-specific workflow, and browser-console checks.
+- Run the static verifier from the repository root with `node scripts/verify-project.js`.
+- The verifier source passes a syntax parse after removing its CLI shebang for the parser check. Full execution against the user's local working copy and browser regression are still pending; results must be read from the user's local run.
+
 ## Verification status
 - JavaScript syntax checks for 12 affected modules: passed.
 - Static DOM-ID checks for search, student chat, admin chat, and admin dashboard: passed. Booking confirmation IDs are generated dynamically when the review step is rendered.
